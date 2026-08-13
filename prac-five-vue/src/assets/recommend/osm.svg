@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="osm-bg" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1565c0"/>
+      <stop offset="1" stop-color="#42a5f5"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#osm-bg)"/>
+  <rect x="0" y="0" width="320" height="180" fill="#e8f4ea" opacity="0.12"/>
+  <path d="M0 90 H320 M0 60 H320 M0 120 H320" stroke="#fff" stroke-width="6" opacity="0.35"/>
+  <path d="M80 0 V180 M160 0 V180 M240 0 V180" stroke="#fff" stroke-width="6" opacity="0.35"/>
+  <path d="M40 140 L100 100 L160 120 L220 80 L280 110" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+  <rect x="48" y="48" width="36" height="28" rx="2" fill="#fff" opacity="0.25"/>
+  <rect x="200" y="36" width="48" height="36" rx="2" fill="#fff" opacity="0.25"/>
+  <rect x="120" y="100" width="40" height="32" rx="2" fill="#fff" opacity="0.2"/>
+  <circle cx="160" cy="90" r="18" fill="#fff" opacity="0.9"/>
+  <circle cx="160" cy="90" r="10" fill="#1976d2"/>
+  <text x="24" y="168" fill="#fff" font-family="Arial,sans-serif" font-size="14" font-weight="700" opacity="0.9">OpenStreetMap</text>
+</svg>

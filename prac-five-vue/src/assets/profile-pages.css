@@ -1,0 +1,147 @@
+.profile-sub-page {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--page-bg);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-sub-body {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 24px;
+}
+
+.profile-group {
+  margin-top: 10px;
+  background: var(--card-bg);
+}
+
+.profile-group-title {
+  margin: 0;
+  padding: 12px 16px 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.profile-cell {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.profile-cell:last-child {
+  border-bottom: none;
+}
+
+.profile-cell:active {
+  background: var(--page-bg);
+}
+
+.profile-cell.no-click {
+  cursor: default;
+}
+
+.profile-cell.no-click:active {
+  background: transparent;
+}
+
+.profile-cell-label {
+  flex: 1;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.profile-cell-desc {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.profile-cell-value {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-right: 4px;
+}
+
+.profile-cell-arrow {
+  font-size: 18px;
+  color: var(--text-secondary);
+}
+
+.profile-toggle {
+  width: 44px;
+  height: 24px;
+  border-radius: 12px;
+  background: #ddd;
+  position: relative;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+
+.profile-toggle.on {
+  background: var(--theme-primary);
+}
+
+.profile-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+
+.profile-toggle.on .profile-toggle-thumb {
+  transform: translateX(20px);
+}
+
+.profile-tip {
+  margin: 0;
+  padding: 8px 16px 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.profile-danger-btn {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 24px 16px 0;
+  height: 44px;
+  border: none;
+  border-radius: 8px;
+  background: var(--card-bg);
+  color: #e74c3c;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.profile-primary-btn {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 16px 16px 0;
+  height: 44px;
+  border: none;
+  border-radius: 8px;
+  background: var(--theme-primary);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.profile-primary-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

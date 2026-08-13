@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="issas-bg" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5d4037"/>
+      <stop offset="1" stop-color="#8d6e63"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#issas-bg)"/>
+  <rect x="0" y="110" width="320" height="70" fill="#33691e" opacity="0.85"/>
+  <path d="M40 110 Q80 95 120 110 T200 110 T280 110" stroke="#689f38" stroke-width="8" fill="none" opacity="0.8"/>
+  <rect x="48" y="118" width="224" height="52" fill="#6d4c41"/>
+  <rect x="48" y="130" width="224" height="16" fill="#795548"/>
+  <rect x="48" y="146" width="224" height="12" fill="#8d6e63"/>
+  <rect x="48" y="158" width="224" height="12" fill="#a1887f"/>
+  <path d="M160 40 C140 70 120 90 160 110 C200 90 180 70 160 40Z" fill="#2e7d32"/>
+  <path d="M160 52 C148 72 138 86 160 98 C182 86 172 72 160 52Z" fill="#43a047"/>
+</svg>

@@ -1,0 +1,74 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: GISService
+
+  # PostgreSQL + PostGIS 数据源（可用环境变量覆盖）
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:gis_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:123}
+
+  # Redis 配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      database: 1
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-wait: -1ms
+          max-idle: 8
+          min-idle: 0
+
+  # 静态资源（上传文件由 WebConfig 单独配置）
+  web:
+    resources:
+      static-locations: classpath:/static/
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath*:/mapper/**/*.xml
+
+# JWT 配置（secret 可用环境变量覆盖）
+jwt:
+  secret: ${JWT_SECRET:digitalSoilGisServiceSecretKey2024VeryLongSecretKeyForJWT}
+  expiration: 2592000000  # 30天（实际会话由 Redis TTL 2小时滑动控制）
+
+# GeoServer 配置
+geoserver:
+  url: http://localhost:8080/geoserver
+  workspace: digital_soil
+  wms-url: http://localhost:8080/geoserver/digital_soil/wms
+  wfs-url: http://localhost:8080/geoserver/digital_soil/wfs
+
+# RisingWave 监控数据源（物化视图查询）
+monitor:
+  risingwave:
+    url: jdbc:postgresql://localhost:4566/dev
+    username: root
+    password:
+    driver-class-name: org.postgresql.Driver
+
+# 日志配置
+logging:
+  level:
+    org.example.gisservice: debug
+    org.example.gisservice.mapper: debug
+  pattern:
+    console: '%clr(%d{yyyy-MM-dd HH:mm:ss}){faint} [%clr(%thread)]{faint} %clr(%-5level){} %clr(%logger{50}){cyan} - %clr(%msg%n){magenta}'

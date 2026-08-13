@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.gisservice.mapper.SoilDataMapper">
+
+    <resultMap id="SoilDataMap" type="org.example.gisservice.entity.SoilData">
+        <id column="id" property="id"/>
+        <result column="plot_code" property="plotCode"/>
+        <result column="plot_name" property="plotName"/>
+        <result column="admin_code" property="adminCode"/>
+        <result column="admin_name" property="adminName"/>
+        <result column="soil_type" property="soilType"/>
+        <result column="ph" property="ph"/>
+        <result column="organic_matter" property="organicMatter"/>
+        <result column="nitrogen" property="nitrogen"/>
+        <result column="phosphorus" property="phosphorus"/>
+        <result column="potassium" property="potassium"/>
+        <result column="longitude" property="longitude"/>
+        <result column="latitude" property="latitude"/>
+        <result column="area" property="area"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <select id="querySoilPage" resultMap="SoilDataMap">
+        SELECT * FROM soil_data WHERE deleted = 0
+        <if test="plotCode != null and plotCode != ''">
+            AND plot_code LIKE CONCAT('%', #{plotCode}, '%')
+        </if>
+        <if test="plotName != null and plotName != ''">
+            AND plot_name LIKE CONCAT('%', #{plotName}, '%')
+        </if>
+        <if test="adminCode != null and adminCode != ''">
+            AND admin_code = #{adminCode}
+        </if>
+        <if test="soilType != null and soilType != ''">
+            AND soil_type = #{soilType}
+        </if>
+        <if test="phMin != null">
+            AND ph &gt;= #{phMin}
+        </if>
+        <if test="phMax != null">
+            AND ph &lt;= #{phMax}
+        </if>
+        <if test="organicMatterMin != null">
+            AND organic_matter &gt;= #{organicMatterMin}
+        </if>
+        <if test="organicMatterMax != null">
+            AND organic_matter &lt;= #{organicMatterMax}
+        </if>
+        <if test="minLng != null and maxLng != null and minLat != null and maxLat != null">
+            AND longitude BETWEEN #{minLng} AND #{maxLng}
+            AND latitude BETWEEN #{minLat} AND #{maxLat}
+        </if>
+        ORDER BY id DESC
+    </select>
+
+    <select id="countBySoilType" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT soil_type AS label, COUNT(*) AS value
+        FROM soil_data WHERE deleted = 0
+        GROUP BY soil_type ORDER BY value DESC
+    </select>
+
+    <select id="countByAdmin" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT admin_name AS label, COUNT(*) AS value
+        FROM soil_data WHERE deleted = 0
+        GROUP BY admin_name ORDER BY value DESC
+    </select>
+
+    <select id="statPhDistribution" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT
+            CASE
+                WHEN ph &lt; 4.5 THEN '强酸性(&lt;4.5)'
+                WHEN ph &gt;= 4.5 AND ph &lt; 5.5 THEN '酸性(4.5-5.5)'
+                WHEN ph &gt;= 5.5 AND ph &lt; 6.5 THEN '微酸性(5.5-6.5)'
+                WHEN ph &gt;= 6.5 AND ph &lt; 7.5 THEN '中性(6.5-7.5)'
+                WHEN ph &gt;= 7.5 THEN '碱性(&gt;7.5)'
+            END AS label,
+            COUNT(*) AS value
+        FROM soil_data WHERE deleted = 0 AND ph IS NOT NULL
+        GROUP BY label ORDER BY value DESC
+    </select>
+
+    <select id="statOrganicMatterDistribution" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT
+            CASE
+                WHEN organic_matter &lt; 10 THEN '低(&lt;10g/kg)'
+                WHEN organic_matter &gt;= 10 AND organic_matter &lt; 20 THEN '中(10-20g/kg)'
+                WHEN organic_matter &gt;= 20 AND organic_matter &lt; 30 THEN '较高(20-30g/kg)'
+                WHEN organic_matter &gt;= 30 THEN '高(&gt;30g/kg)'
+            END AS label,
+            COUNT(*) AS value
+        FROM soil_data WHERE deleted = 0 AND organic_matter IS NOT NULL
+        GROUP BY label ORDER BY value DESC
+    </select>
+
+    <select id="statAcidSoil" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT
+            soil_type AS label,
+            COUNT(*) AS value,
+            COALESCE(SUM(area), 0) AS totalArea
+        FROM soil_data
+        WHERE deleted = 0
+          AND ph IS NOT NULL
+          AND ph &lt; #{phThreshold}
+        <if test="minLng != null and maxLng != null and minLat != null and maxLat != null">
+            AND longitude BETWEEN #{minLng} AND #{maxLng}
+            AND latitude BETWEEN #{minLat} AND #{maxLat}
+        </if>
+        GROUP BY soil_type ORDER BY value DESC
+    </select>
+
+    <select id="selectSummary" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS totalCount,
+            COUNT(DISTINCT admin_name) AS adminCount,
+            COUNT(DISTINCT soil_type) AS soilTypeCount,
+            ROUND(AVG(ph)::numeric, 2) AS avgPh,
+            ROUND(AVG(organic_matter)::numeric, 2) AS avgOrganicMatter
+        FROM soil_data WHERE deleted = 0
+    </select>
+
+</mapper>

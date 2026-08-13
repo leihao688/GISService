@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数字土壤 WebGIS</title>
+
+    <!-- OpenLayers CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.3.1/ol.css">
+    <!-- Font Awesome 图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #4caf50;
+            --bg: #f5f5f5;
+            --card-bg: #fff;
+            --text: #333;
+            --text-secondary: #666;
+            --border: #e0e0e0;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ========== 顶部导航栏 ========== */
+        .navbar {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            color: #fff;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 100;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .navbar-brand i { font-size: 20px; }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar-actions .user-info {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .btn-icon {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: #fff;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .btn-icon:hover { background: rgba(255,255,255,0.25); }
+
+        /* ========== 主内容区 ========== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ========== 侧边栏 ========== */
+        .sidebar {
+            width: 340px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: transform 0.3s;
+            z-index: 50;
+            flex-shrink: 0;
+        }
+
+        .sidebar-tabs {
+            display: flex;
+            border-bottom: 2px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .sidebar-tab {
+            flex: 1;
+            padding: 10px 4px;
+            text-align: center;
+            font-size: 13px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+        }
+
+        .sidebar-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* ========== 地图容器 ========== */
+        .map-container {
+            flex: 1;
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ========== 专题图切换按钮 ========== */
+        .layer-switcher {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 6px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .layer-btn {
+            padding: 8px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            white-space: nowrap;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .layer-btn:hover { border-color: var(--primary-light); }
+        .layer-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        /* ========== 表单控件 ========== */
+        .form-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .form-row label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .form-row input, .form-row select {
+            flex: 1;
+            height: 36px;
+            padding: 0 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            color: var(--text);
+            background: #fafafa;
+            transition: border-color 0.2s;
+        }
+
+        .form-row input:focus, .form-row select:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            background: #fff;
+        }
+
+        .btn {
+            height: 36px;
+            padding: 0 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn-primary:hover { background: #1b5e20; }
+
+        .btn-outline {
+            background: #fff;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+        .btn-outline:hover { background: #e8f5e9; }
+
+        .btn-sm {
+            height: 30px;
+            padding: 0 12px;
+            font-size: 12px;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* ========== 统计卡片 ========== */
+        .stat-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card {
+            background: #f8faf8;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .stat-card .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-card .stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* ========== 查询结果表格 ========== */
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .result-table th, .result-table td {
+            padding: 8px 6px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: var(--text-secondary);
+            position: sticky;
+            top: 0;
+        }
+
+        .result-table tr:hover td { background: #f0faf0; }
+
+        .table-wrapper {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 8px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .pagination button {
+            padding: 4px 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ========== 统计图表格 ========== */
+        .chart-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .chart-table th, .chart-table td {
+            padding: 6px 4px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .chart-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .bar-cell {
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 6px;
+            background: linear-gradient(90deg, #4caf50, #81c784);
+            border-radius: 3px;
+            min-width: 4px;
+        }
+
+        /* ========== 移动端侧边栏切换 ========== */
+        .sidebar-toggle {
+            display: none;
+            position: absolute;
+            left: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 20;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            font-size: 16px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* ========== 加载状态 ========== */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .loading i { margin-right: 4px; }
+
+        .no-data {
+            text-align: center;
+            padding: 30px;
+            color: #bbb;
+            font-size: 13px;
+        }
+
+        /* ========== 移动端适配 ========== */
+        @media (max-width: 768px) {
+            .navbar-brand span { display: none; }
+            .navbar-brand { font-size: 14px; }
+
+            .sidebar {
+                position: absolute;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                width: 85vw;
+                max-width: 360px;
+                transform: translateX(-100%);
+                box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .sidebar-overlay {
+                display: none;
+                position: absolute;
+                inset: 0;
+                background: rgba(0,0,0,0.3);
+                z-index: 45;
+            }
+
+            .sidebar-overlay.open { display: block; }
+
+            .layer-switcher {
+                top: 8px;
+                right: 8px;
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 4px;
+            }
+
+            .layer-btn {
+                padding: 6px 10px;
+                font-size: 11px;
+            }
+
+            .stat-cards { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 400px) {
+            .stat-cards { grid-template-columns: 1fr; }
+        }
+
+        /* ========== 头像上传 ========== */
+        #avatarPreview:hover .avatar-hover {
+            display: flex !important;
+        }
+
+        .avatar-uploading {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 11px;
+        }
+
+        /* ========== 个人中心表单 ========== */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text);
+            background: #fafafa;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            background: #fff;
+        }
+
+        /* ========== 拉框统计面板 ========== */
+        .draw-box-info {
+            background: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 12px;
+            margin-top: 8px;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <i class="fas fa-seedling"></i>
+            <span>数字土壤 WebGIS</span>
+        </div>
+        <div class="navbar-actions">
+            <span class="user-info" id="userDisplay"></span>
+            <button class="btn-icon" onclick="handleLogout()" title="退出登录">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <!-- 侧边栏遮罩（移动端） -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- 侧边栏切换按钮（移动端） -->
+        <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- 左侧功能面板 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-tabs">
+                <button class="sidebar-tab active" onclick="switchTab('query')">🔍 属性查询</button>
+                <button class="sidebar-tab" onclick="switchTab('stats')">📊 统计专题</button>
+                <button class="sidebar-tab" onclick="switchTab('acid')">⚠️ 酸化分析</button>
+                <button class="sidebar-tab" onclick="switchTab('profile')">👤 个人中心</button>
+            </div>
+
+            <div class="sidebar-content">
+                <!-- 属性查询面板 -->
+                <div class="tab-panel active" id="panel-query">
+                    <div class="section-title">土壤普查数据查询</div>
+                    <div class="form-row">
+                        <div style="flex:1">
+                            <label>省份</label>
+                            <input type="text" id="qProvince" placeholder="如：浙江省">
+                        </div>
+                        <div style="flex:1">
+                            <label>城市</label>
+                            <input type="text" id="qCity" placeholder="如：杭州市">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div style="flex:1">
+                            <label>区县</label>
+                            <input type="text" id="qCounty" placeholder="模糊搜索">
+                        </div>
+                        <div style="flex:1">
+                            <label>土类</label>
+                            <input type="text" id="qSoilGroup" placeholder="如：红壤">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div style="flex:1">
+                            <label>亚类</label>
+                            <input type="text" id="qSoilSubgroup" placeholder="如：典型红壤">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div style="flex:1">
+                            <label>pH范围</label>
+                            <div style="display:flex;gap:4px;align-items:center;">
+                                <input type="number" id="qPhMin" placeholder="最小值" step="0.1" style="width:100%">
+                                <span>~</span>
+                                <input type="number" id="qPhMax" placeholder="最大值" step="0.1" style="width:100%">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="btn-group" style="margin-top:8px;">
+                        <button class="btn btn-primary btn-block" onclick="doQuery()">查询</button>
+                        <button class="btn btn-outline btn-block" onclick="resetQuery()">重置</button>
+                    </div>
+                    <div id="queryResult"></div>
+                </div>
+
+                <!-- 统计专题面板 -->
+                <div class="tab-panel" id="panel-stats">
+                    <div class="section-title">专题图统计</div>
+                    <div class="stat-cards" id="statCards">
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalPlots">-</div>
+                            <div class="stat-label">总地块数</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalArea">-</div>
+                            <div class="stat-label">总面积(亩)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="avgPh">-</div>
+                            <div class="stat-label">平均pH</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="avgOm">-</div>
+                            <div class="stat-label">平均有机质</div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:8px;">
+                        <label style="font-size:13px;color:var(--text-secondary);">选择统计维度：</label>
+                        <select id="statType" onchange="doStat()" style="width:100%;height:36px;border:1px solid var(--border);border-radius:6px;padding:0 10px;font-size:13px;margin-top:4px;">
+                            <option value="soilType">按土壤类型统计</option>
+                            <option value="admin">按行政区划统计</option>
+                            <option value="ph">按pH等级统计</option>
+                            <option value="organicMatter">按有机质含量统计</option>
+                        </select>
+                    </div>
+                    <div id="statResult"></div>
+                </div>
+
+                <!-- 酸化分析面板 -->
+                <div class="tab-panel" id="panel-acid">
+                    <div class="section-title">土壤酸化拉框统计</div>
+                    <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
+                        在地图上使用拉框工具选择区域，统计酸化地块信息
+                    </p>
+                    <div class="form-row">
+                        <div style="flex:1">
+                            <label>pH阈值（低于此值为酸化）</label>
+                            <input type="number" id="acidPhThreshold" value="5.5" step="0.1" min="0" max="14">
+                        </div>
+                    </div>
+                    <div class="btn-group" style="margin-bottom:8px;">
+                        <button class="btn btn-primary btn-sm" id="btnDrawBox" onclick="toggleDrawBox()">
+                            <i class="fas fa-vector-square"></i> 拉框选择
+                        </button>
+                        <button class="btn btn-outline btn-sm" id="btnClearBox" onclick="clearDrawBox()">
+                            <i class="fas fa-times"></i> 清除范围
+                        </button>
+                    </div>
+                    <div id="boxInfo" style="display:none;" class="draw-box-info"></div>
+                    <button class="btn btn-primary btn-block" onclick="doAcidStat()" style="margin-top:8px;">
+                        执行酸化统计
+                    </button>
+                    <div id="acidResult"></div>
+                </div>
+
+                <!-- 个人中心面板 -->
+                <div class="tab-panel" id="panel-profile">
+                    <div class="section-title">个人中心</div>
+
+                    <!-- 头像区域 -->
+                    <div style="text-align:center;margin-bottom:20px;">
+                        <div id="avatarPreview" style="width:80px;height:80px;border-radius:50%;background:#e8f5e9;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:36px;color:#4caf50;overflow:hidden;cursor:pointer;position:relative;" onclick="document.getElementById('avatarInput').click()" title="点击更换头像">
+                            <span id="avatarText">👤</span>
+                            <div class="avatar-hover" style="position:absolute;inset:0;background:rgba(0,0,0,0.4);border-radius:50%;display:none;align-items:center;justify-content:center;color:#fff;font-size:12px;">
+                                <i class="fas fa-camera"></i>
+                            </div>
+                        </div>
+                        <input type="file" id="avatarInput" accept="image/*" style="display:none;" onchange="handleAvatarUpload(this)">
+                        <p style="font-size:12px;color:var(--text-secondary);margin-top:4px;">点击头像上传图片</p>
+                        <p style="font-size:13px;color:var(--text-secondary);" id="profilePhone">--</p>
+                    </div>
+
+                    <form onsubmit="handleUpdateProfile(event)">
+                        <div class="form-group" style="margin-bottom:14px;">
+                            <label>昵称</label>
+                            <input type="text" id="profileNickname" placeholder="设置你的昵称" maxlength="20">
+                        </div>
+                        <div class="form-group" style="margin-bottom:14px;">
+                            <label>性别</label>
+                            <select id="profileGender" style="width:100%;height:44px;border:2px solid #e0e0e0;border-radius:10px;padding:0 12px;font-size:14px;background:#fafafa;">
+                                <option value="0">未知</option>
+                                <option value="1">男</option>
+                                <option value="2">女</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:14px;">
+                            <label>邮箱</label>
+                            <input type="email" id="profileEmail" placeholder="请输入邮箱">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">保存修改</button>
+                    </form>
+                    <div class="error-msg" id="profileMsg" style="text-align:center;margin-top:8px;"></div>
+
+                    <!-- 修改密码 -->
+                    <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);">
+                        <div class="section-title">修改密码</div>
+                        <form onsubmit="handleChangePassword(event)">
+                            <div class="form-group" style="margin-bottom:12px;">
+                                <label>原密码</label>
+                                <input type="password" id="oldPassword" placeholder="请输入原密码" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:12px;">
+                                <label>新密码</label>
+                                <input type="password" id="newPassword" placeholder="6-32位新密码" minlength="6" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:12px;">
+                                <label>确认新密码</label>
+                                <input type="password" id="newPassword2" placeholder="再次输入新密码" required>
+                            </div>
+                            <button type="submit" class="btn btn-outline btn-block">修改密码</button>
+                        </form>
+                        <div class="error-msg" id="pwdMsg" style="text-align:center;margin-top:8px;"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 地图区域 -->
+        <div class="map-container">
+            <div id="map"></div>
+
+            <!-- 专题图切换按钮 -->
+            <div class="layer-switcher" id="layerSwitcher">
+                <button class="layer-btn active" onclick="switchLayer('default')">默认底图</button>
+                <button class="layer-btn" onclick="switchLayer('soil_type')">土壤类型</button>
+                <button class="layer-btn" onclick="switchLayer('ph')">酸碱度(pH)</button>
+                <button class="layer-btn" onclick="switchLayer('organic')">有机质含量</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OpenLayers JS -->
+    <script src="https://cdn.jsdelivr.net/npm/ol@10.3.1/dist/ol.js"></script>
+
+    <script>
+        // ============ 全局状态 ============
+        const API_BASE = '';
+        let currentTab = 'query';
+        let currentLayer = 'default';
+        let drawBoxExtent = null;
+        let drawInteraction = null;
+        let vectorSource = null;
+
+        // ============ 认证检查 ============
+        function getToken() {
+            return localStorage.getItem('accessToken');
+        }
+
+        function getUserInfo() {
+            const info = localStorage.getItem('userInfo');
+            return info ? JSON.parse(info) : null;
+        }
+
+        // 检查登录状态
+        if (!getToken()) {
+            window.location.href = '/login.html';
+        }
+
+        // 显示用户信息
+        const userInfo = getUserInfo();
+        if (userInfo) {
+            document.getElementById('userDisplay').textContent =
+                `👋 ${userInfo.nickname || userInfo.phone}`;
+        }
+
+        // 请求封装
+        async function api(url, options = {}) {
+            const token = getToken();
+            const headers = {
+                'Content-Type': 'application/json',
+                ...(token ? { 'Authorization': 'Bearer ' + token } : {}),
+                ...options.headers
+            };
+
+            const res = await fetch(API_BASE + url, { ...options, headers });
+            if (res.status === 401) {
+                localStorage.clear();
+                window.location.href = '/login.html';
+                throw new Error('未登录');
+            }
+            return res.json();
+        }
+
+        // 退出登录
+        async function handleLogout() {
+            try {
+                await api('/user/logout', { method: 'POST' });
+            } catch (e) {}
+            localStorage.clear();
+            window.location.href = '/login.html';
+        }
+
+        // ============ 侧边栏切换 ============
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('open');
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+            document.querySelector(`.sidebar-tab[onclick="switchTab('${tab}')"]`).classList.add('active');
+            document.getElementById(`panel-${tab}`).classList.add('active');
+
+            // 移动端打开侧边栏
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.add('open');
+                document.getElementById('sidebarOverlay').classList.add('open');
+            }
+
+            // 切换到统计面板时加载数据
+            if (tab === 'stats') loadDashboard();
+            // 切换到个人中心时加载用户信息
+            if (tab === 'profile') loadProfile();
+        }
+
+        // ============ 初始化地图 ============
+        // 底图：优先用国内可访问的瓦片源
+        const osmLayer = new ol.layer.Tile({
+            source: new ol.source.XYZ({
+                url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                attributions: '© OpenStreetMap contributors'
+            }),
+            visible: false
+        });
+        // 高德底图（国内可用）
+        const gaodeLayer = new ol.layer.Tile({
+            source: new ol.source.XYZ({
+                url: 'https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}'
+            }),
+            visible: true
+        });
+
+
+        // 土壤地块多边形图层（trsh_part GeoJSON）
+        const soilPolygonSource = new ol.source.Vector();
+        const soilPolygonLayer = new ol.layer.Vector({
+            source: soilPolygonSource,
+            style: new ol.style.Style({
+                stroke: new ol.style.Stroke({ color: '#2e7d32', width: 1 }),
+                fill: new ol.style.Fill({ color: 'rgba(46,125,50,0.15)' })
+            })
+        });
+
+        // 矢量图层（用于展示土壤点位）
+        vectorSource = new ol.source.Vector();
+        const vectorLayer = new ol.layer.Vector({
+            source: vectorSource,
+            style: new ol.style.Style({
+                image: new ol.style.Circle({
+                    radius: 7,
+                    fill: new ol.style.Fill({ color: '#2e7d32' }),
+                    stroke: new ol.style.Stroke({ color: '#fff', width: 2 })
+                })
+            })
+        });
+
+        // 拉框图层
+        const boxSource = new ol.source.Vector();
+        const boxLayer = new ol.layer.Vector({
+            source: boxSource,
+            style: new ol.style.Style({
+                stroke: new ol.style.Stroke({ color: '#f44336', width: 2, lineDash: [6, 4] }),
+                fill: new ol.style.Fill({ color: 'rgba(244, 67, 54, 0.1)' })
+            })
+        });
+
+        const map = new ol.Map({
+            target: 'map',
+            layers: [gaodeLayer, osmLayer, soilPolygonLayer, vectorLayer, boxLayer],
+            view: new ol.View({
+                center: ol.proj.fromLonLat([116.4, 39.9]),
+                zoom: 10,
+                minZoom: 6,
+                maxZoom: 18
+            }),
+            controls: ol.controls.defaults({
+                attributionOptions: { collapsed: true },
+                zoomOptions: { zoomInLabel: '+', zoomOutLabel: '-' }
+            })
+        });
+
+        // ============ 加载土壤地块 GeoJSON ============
+        async function loadSoilGeoJSON(limit) {
+            try {
+                const params = limit ? '?limit=' + limit : '?limit=1000';
+                const data = await api('/api/soil/survey/geojson' + params);
+                if (data.code === 200 && data.data) {
+                    soilPolygonSource.clear();
+                    const features = [];
+                    data.data.forEach(item => {
+                        const geomStr = item.geometry;
+                        if (!geomStr) return;
+                        const geom = JSON.parse(geomStr);
+                        const feature = new ol.Feature({
+                            geometry: new ol.format.GeoJSON().readGeometry(geom, {
+                                dataProjection: 'EPSG:4326',
+                                featureProjection: 'EPSG:3857'
+                            }),
+                            gid: item.gid,
+                            provinceName: item.provinceName,
+                            cityName: item.cityName,
+                            countyName: item.countyName,
+                            soilGroup: item.soilGroup,
+                            soilSubgroup: item.soilSubgroup,
+                            ph: item.ph,
+                            organicMatter: item.organicMatter,
+                            totalNitrogen: item.totalNitrogen,
+                            acidZone: item.acidZone,
+                            area: item.area,
+                            slope: item.slope,
+                            elevation: item.elevation,
+                            landform: item.landform
+                        });
+                        features.push(feature);
+                    });
+                    soilPolygonSource.addFeatures(features);
+
+                    // 缩放到数据范围
+                    if (features.length > 0) {
+                        const extent = soilPolygonSource.getExtent();
+                        map.getView().fit(extent, { padding: [60, 60, 60, 60], maxZoom: 12, duration: 800 });
+                    }
+                    console.log('已加载 ' + features.length + ' 个土壤地块');
+                }
+            } catch (e) {
+                console.error('加载土壤GeoJSON失败:', e);
+            }
+        }
+
+        // 页面加载时加载土壤数据
+        loadSoilGeoJSON(1000);
+
+        // ============ 专题图切换 ============
+        function switchLayer(layer) {
+            currentLayer = layer;
+            document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`.layer-btn[onclick="switchLayer('${layer}')"]`).classList.add('active');
+
+            // 根据选择的专题图修改点位颜色
+            const styleMap = {
+                'default': '#2e7d32',
+                'soil_type': null,  // 按类型着色
+                'ph': null,         // 按pH着色
+                'organic': null     // 按有机质着色
+            };
+
+            if (layer === 'default') {
+                vectorLayer.setStyle(new ol.style.Style({
+                    image: new ol.style.Circle({
+                        radius: 7,
+                        fill: new ol.style.Fill({ color: '#2e7d32' }),
+                        stroke: new ol.style.Stroke({ color: '#fff', width: 2 })
+                    })
+                }));
+            } else if (layer === 'ph') {
+                // 按pH着色
+                vectorLayer.setStyle(function(feature) {
+                    const ph = parseFloat(feature.get('ph')) || 7;
+                    let color;
+                    if (ph < 5.0) color = '#d32f2f';      // 强酸 - 红色
+                    else if (ph < 5.5) color = '#f57c00'; // 酸性 - 橙色
+                    else if (ph < 6.5) color = '#fbc02d'; // 弱酸 - 黄色
+                    else if (ph < 7.5) color = '#4caf50'; // 中性 - 绿色
+                    else color = '#1976d2';                // 碱性 - 蓝色
+                    return new ol.style.Style({
+                        image: new ol.style.Circle({
+                            radius: 7,
+                            fill: new ol.style.Fill({ color }),
+                            stroke: new ol.style.Stroke({ color: '#fff', width: 2 })
+                        })
+                    });
+                });
+            } else if (layer === 'organic') {
+                // 按有机质着色
+                vectorLayer.setStyle(function(feature) {
+                    const om = parseFloat(feature.get('organicMatter')) || 15;
+                    let color;
+                    if (om < 10) color = '#ffcdd2';
+                    else if (om < 20) color = '#fff9c4';
+                    else if (om < 30) color = '#c8e6c9';
+                    else color = '#1b5e20';
+                    return new ol.style.Style({
+                        image: new ol.style.Circle({
+                            radius: 7,
+                            fill: new ol.style.Fill({ color }),
+                            stroke: new ol.style.Stroke({ color: '#333', width: 1.5 })
+                        })
+                    });
+                });
+            } else if (layer === 'soil_type') {
+                // 按土壤类型着色
+                const typeColors = {
+                    '红壤': '#d32f2f', '黄壤': '#fbc02d', '黑钙土': '#424242',
+                    '褐土': '#795548', '潮土': '#0288d1', '棕壤': '#8d6e63'
+                };
+                vectorLayer.setStyle(function(feature) {
+                    const type = feature.get('soilType') || '';
+                    return new ol.style.Style({
+                        image: new ol.style.Circle({
+                            radius: 7,
+                            fill: new ol.style.Fill({ color: typeColors[type] || '#999' }),
+                            stroke: new ol.style.Stroke({ color: '#fff', width: 2 })
+                        })
+                    });
+                });
+            }
+        }
+
+        // ============ 拉框功能 ============
+        function toggleDrawBox() {
+            if (drawInteraction) {
+                map.removeInteraction(drawInteraction);
+                drawInteraction = null;
+                document.getElementById('btnDrawBox').innerHTML = '<i class="fas fa-vector-square"></i> 拉框选择';
+                return;
+            }
+
+            boxSource.clear();
+            drawBoxExtent = null;
+            document.getElementById('boxInfo').style.display = 'none';
+
+            drawInteraction = new ol.interaction.Draw({
+                source: boxSource,
+                type: 'Rectangle'
+            });
+
+            drawInteraction.on('drawend', function(event) {
+                const geom = event.feature.getGeometry();
+                drawBoxExtent = geom.getExtent();
+                const [minLon, minLat] = ol.proj.toLonLat([drawBoxExtent[0], drawBoxExtent[1]]);
+                const [maxLon, maxLat] = ol.proj.toLonLat([drawBoxExtent[2], drawBoxExtent[3]]);
+
+                document.getElementById('boxInfo').style.display = 'block';
+                document.getElementById('boxInfo').innerHTML =
+                    `已选择范围：<br>经度 ${minLon.toFixed(4)} ~ ${maxLon.toFixed(4)}<br>纬度 ${minLat.toFixed(4)} ~ ${maxLat.toFixed(4)}`;
+            });
+
+            map.addInteraction(drawInteraction);
+            document.getElementById('btnDrawBox').innerHTML = '<i class="fas fa-vector-square"></i> 绘制中...';
+        }
+
+        function clearDrawBox() {
+            boxSource.clear();
+            drawBoxExtent = null;
+            document.getElementById('boxInfo').style.display = 'none';
+            if (drawInteraction) {
+                map.removeInteraction(drawInteraction);
+                drawInteraction = null;
+                document.getElementById('btnDrawBox').innerHTML = '<i class="fas fa-vector-square"></i> 拉框选择';
+            }
+        }
+
+        // ============ 属性查询（trsh_part 数据） ============
+        async function doQuery(page = 1) {
+            const resultEl = document.getElementById('queryResult');
+            resultEl.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> 查询中...</div>';
+
+            const params = {
+                provinceName: document.getElementById('qProvince').value.trim(),
+                cityName: document.getElementById('qCity').value.trim(),
+                countyName: document.getElementById('qCounty').value.trim(),
+                soilGroup: document.getElementById('qSoilGroup').value,
+                soilSubgroup: document.getElementById('qSoilSubgroup').value,
+                phMin: document.getElementById('qPhMin').value ? parseFloat(document.getElementById('qPhMin').value) : null,
+                phMax: document.getElementById('qPhMax').value ? parseFloat(document.getElementById('qPhMax').value) : null,
+                page: page,
+                size: 10
+            };
+
+            try {
+                const data = await api('/api/soil/survey/query', {
+                    method: 'POST',
+                    body: JSON.stringify(params)
+                });
+
+                if (data.code === 200) {
+                    renderQueryResult(data.data, page);
+                    // 在地图上显示点位
+                    showPointsOnMap(data.data.records);
+                } else {
+                    resultEl.innerHTML = '<div class="no-data">查询失败：' + (data.message || '未知错误') + '</div>';
+                }
+            } catch (e) {
+                resultEl.innerHTML = '<div class="no-data">网络错误</div>';
+            }
+        }
+
+        function renderQueryResult(pageData, currentPage) {
+            const resultEl = document.getElementById('queryResult');
+            if (!pageData || !pageData.records || pageData.records.length === 0) {
+                resultEl.innerHTML = '<div class="no-data">暂无数据</div>';
+                return;
+            }
+
+            let html = `<p style="font-size:12px;color:var(--text-secondary);margin-top:8px;">共 ${pageData.total} 条记录</p>`;
+            html += '<div class="table-wrapper"><table class="result-table"><thead><tr>';
+            html += '<th>省</th><th>市</th><th>县</th><th>土类</th><th>pH</th><th>有机质</th><th>面积(亩)</th></tr></thead><tbody>';
+
+            pageData.records.forEach(r => {
+                html += `<tr style="cursor:pointer;" title="点击定位">
+                    <td>${r.provinceName || '-'}</td>
+                    <td>${r.cityName || '-'}</td>
+                    <td>${r.countyName || '-'}</td>
+                    <td>${r.provinceSoilGroup || '-'}</td>
+                    <td>${r.ph2016 || '-'}</td>
+                    <td>${r.organicMatter || '-'}</td>
+                    <td>${r.fArea || '-'}</td>
+                </tr>`;
+            });
+
+            html += '</tbody></table></div>';
+
+            // 分页
+            const totalPages = Math.ceil(pageData.total / pageData.size);
+            if (totalPages > 1) {
+                html += `<div class="pagination">
+                    <button ${currentPage <= 1 ? 'disabled' : ''} onclick="doQuery(${currentPage - 1})">上一页</button>
+                    <span>${currentPage} / ${totalPages}</span>
+                    <button ${currentPage >= totalPages ? 'disabled' : ''} onclick="doQuery(${currentPage + 1})">下一页</button>
+                </div>`;
+            }
+
+            resultEl.innerHTML = html;
+        }
+
+        function resetQuery() {
+            document.getElementById('qProvince').value = '';
+            document.getElementById('qCity').value = '';
+            document.getElementById('qCounty').value = '';
+            document.getElementById('qSoilGroup').value = '';
+            document.getElementById('qSoilSubgroup').value = '';
+            document.getElementById('qAdminCode').value = '';
+            document.getElementById('qPhMin').value = '';
+            document.getElementById('qPhMax').value = '';
+            document.getElementById('queryResult').innerHTML = '';
+            vectorSource.clear();
+        }
+
+        // ============ 地图点位显示 ============
+        function showPointsOnMap(records) {
+            vectorSource.clear();
+            records.forEach(r => {
+                if (r.longitude && r.latitude) {
+                    const feature = new ol.Feature({
+                        geometry: new ol.geom.Point(ol.proj.fromLonLat([r.longitude, r.latitude])),
+                        ph: r.ph,
+                        organicMatter: r.organicMatter,
+                        soilType: r.soilType,
+                        plotName: r.plotName
+                    });
+                    feature.set('ph', r.ph);
+                    feature.set('organicMatter', r.organicMatter);
+                    feature.set('soilType', r.soilType);
+                    vectorSource.addFeature(feature);
+                }
+            });
+
+            // 应用当前专题图样式
+            if (currentLayer !== 'default') {
+                switchLayer(currentLayer);
+            }
+
+            // 缩放到点位
+            if (records.length > 0) {
+                const extent = vectorSource.getExtent();
+                map.getView().fit(extent, { padding: [50, 50, 50, 50], maxZoom: 14, duration: 800 });
+            }
+        }
+
+        function mapFlyTo(lon, lat) {
+            map.getView().animate({
+                center: ol.proj.fromLonLat([lon, lat]),
+                zoom: 14,
+                duration: 600
+            });
+        }
+
+        // ============ 仪表盘（使用 trsh_part 数据） ============
+        async function loadDashboard() {
+            try {
+                const data = await api('/api/soil/survey/dashboard');
+                if (data.code === 200 && data.data) {
+                    const d = data.data;
+                    document.getElementById('totalPlots').textContent = d.totalCount || 0;
+                    document.getElementById('totalArea').textContent = parseFloat(d.totalArea || 0).toFixed(1);
+                    document.getElementById('avgPh').textContent = d.avgPh || '-';
+                    document.getElementById('avgOm').textContent = d.avgOrganicMatter || '-';
+
+                    doStat(); // 加载默认统计
+                }
+            } catch (e) {
+                console.error('Dashboard error:', e);
+            }
+        }
+
+        // ============ 统计功能 ============
+        async function doStat() {
+            const statType = document.getElementById('statType').value;
+            const resultEl = document.getElementById('statResult');
+            resultEl.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> 加载中...</div>';
+
+            const apiMap = {
+                'soilType': '/api/soil/survey/stat/soil-group',
+                'admin': '/api/soil/survey/stat/province',
+                'ph': '/api/soil/survey/stat/ph',
+                'organicMatter': '/api/soil/survey/stat/organic-matter'
+            };
+
+            try {
+                const data = await api(apiMap[statType]);
+                if (data.code === 200 && data.data) {
+                    renderStatResult(data.data, statType);
+                } else {
+                    resultEl.innerHTML = '<div class="no-data">暂无数据</div>';
+                }
+            } catch (e) {
+                resultEl.innerHTML = '<div class="no-data">加载失败</div>';
+            }
+        }
+
+        function renderStatResult(stats, type) {
+            const resultEl = document.getElementById('statResult');
+            if (!stats || stats.length === 0) {
+                resultEl.innerHTML = '<div class="no-data">暂无数据</div>';
+                return;
+            }
+
+            const maxCount = Math.max(...stats.map(s => parseInt(s.count) || 0));
+
+            let unit = '个';
+            if (type === 'ph') unit = '(pH)';
+            else if (type === 'organicMatter') unit = '(g/kg)';
+
+            let html = '<div class="table-wrapper"><table class="chart-table"><thead><tr>';
+            html += `<th>类别</th><th>数量</th><th>占比</th><th>总面积(亩)</th><th>平均值${unit}</th></tr></thead><tbody>`;
+
+            const totalCount = stats.reduce((sum, s) => sum + (parseInt(s.count) || 0), 0);
+
+            stats.forEach(s => {
+                const count = parseInt(s.count) || 0;
+                const pct = totalCount > 0 ? (count / totalCount * 100).toFixed(1) : 0;
+                const barWidth = maxCount > 0 ? (count / maxCount * 100) : 0;
+
+                html += `<tr>
+                    <td>${s.label || '-'}</td>
+                    <td>${count}</td>
+                    <td>
+                        <div class="bar-cell">
+                            <div class="bar-fill" style="width:${barWidth}%"></div>
+                            <span>${pct}%</span>
+                        </div>
+                    </td>
+                    <td>${s.totalArea ? parseFloat(s.totalArea).toFixed(1) : '-'}</td>
+                    <td>${s.value ? parseFloat(s.value).toFixed(2) : '-'}</td>
+                </tr>`;
+            });
+
+            html += '</tbody></table></div>';
+            resultEl.innerHTML = html;
+        }
+
+        // ============ 酸化统计 ============
+        async function doAcidStat() {
+            const resultEl = document.getElementById('acidResult');
+            resultEl.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> 计算中...</div>';
+
+            const phThreshold = parseFloat(document.getElementById('acidPhThreshold').value) || 5.5;
+            let params = `phThreshold=${phThreshold}`;
+
+            if (drawBoxExtent) {
+                const [minLon, minLat] = ol.proj.toLonLat([drawBoxExtent[0], drawBoxExtent[1]]);
+                const [maxLon, maxLat] = ol.proj.toLonLat([drawBoxExtent[2], drawBoxExtent[3]]);
+                params += `&minLng=${minLon.toFixed(6)}&maxLng=${maxLon.toFixed(6)}&minLat=${minLat.toFixed(6)}&maxLat=${maxLat.toFixed(6)}`;
+            }
+
+            try {
+                const data = await api(`/api/soil/stat/acid?${params}`);
+                if (data.code === 200 && data.data) {
+                    renderAcidResult(data.data, phThreshold);
+                } else {
+                    resultEl.innerHTML = '<div class="no-data">暂无数据</div>';
+                }
+            } catch (e) {
+                resultEl.innerHTML = '<div class="no-data">统计失败</div>';
+            }
+        }
+
+        function renderAcidResult(stats, threshold) {
+            const resultEl = document.getElementById('acidResult');
+            if (!stats || stats.length === 0) {
+                resultEl.innerHTML = '<div class="no-data">该范围内无酸化地块</div>';
+                return;
+            }
+
+            const totalCount = stats.reduce((sum, s) => sum + (parseInt(s.count) || 0), 0);
+            const totalArea = stats.reduce((sum, s) => sum + (parseFloat(s.totalArea) || 0), 0);
+
+            let html = `<div style="background:#fff3e0;border:1px solid #ffcc80;border-radius:6px;padding:10px;margin-top:8px;font-size:12px;">
+                <strong>酸化统计 (pH &lt; ${threshold})</strong><br>
+                符合条件的地区：${stats.length} 个<br>
+                酸化地块总数：${totalCount} 个<br>
+                酸化地块总面积：<strong>${totalArea.toFixed(2)} 亩</strong>
+            </div>`;
+
+            html += '<div class="table-wrapper"><table class="chart-table"><thead><tr>';
+            html += '<th>地区</th><th>酸化地块数</th><th>酸化面积(亩)</th><th>平均pH</th></tr></thead><tbody>';
+
+            stats.forEach(s => {
+                html += `<tr>
+                    <td>${s.label || '-'}</td>
+                    <td>${s.count || 0}</td>
+                    <td>${s.totalArea ? parseFloat(s.totalArea).toFixed(2) : '-'}</td>
+                    <td>${s.value ? parseFloat(s.value).toFixed(2) : '-'}</td>
+                </tr>`;
+            });
+
+            html += '</tbody></table></div>';
+            resultEl.innerHTML = html;
+        }
+
+        // ============ 地图点击查询 ============
+        map.on('click', function(event) {
+            map.forEachFeatureAtPixel(event.pixel, function(feature) {
+                const plotName = feature.get('plotName');
+                const ph = feature.get('ph');
+                const soilType = feature.get('soilType');
+                const om = feature.get('organicMatter');
+
+                const content = `
+                    <div style="font-size:13px;padding:4px;">
+                        <strong>${plotName || '未知地块'}</strong><br>
+                        土壤类型：${soilType || '-'}<br>
+                        pH值：${ph || '-'}<br>
+                        有机质：${om || '-'} g/kg
+                    </div>
+                `;
+
+                // 弹出信息
+                const overlay = new ol.Overlay({
+                    element: createPopupElement(content),
+                    position: event.coordinate,
+                    positioning: 'bottom-center',
+                    offset: [0, -12]
+                });
+                map.addOverlay(overlay);
+
+                // 5秒后自动关闭
+                setTimeout(() => map.removeOverlay(overlay), 5000);
+            });
+        });
+
+        function createPopupElement(content) {
+            const el = document.createElement('div');
+            el.style.cssText = 'background:#fff;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.15);padding:10px 14px;max-width:200px;pointer-events:auto;';
+            el.innerHTML = content;
+            el.onclick = function() { el.parentElement && el.parentElement.remove(); };
+            return el;
+        }
+
+        // ============ 页面初始化 ============
+        // ============ 个人中心 ============
+        async function loadProfile() {
+            try {
+                const data = await api('/user/info');
+                if (data.code === 200 && data.data) {
+                    const u = data.data;
+                    document.getElementById('profilePhone').textContent = u.phone || '';
+                    document.getElementById('profileNickname').value = u.nickname || '';
+                    document.getElementById('profileEmail').value = u.email || '';
+                    document.getElementById('profileGender').value = u.gender !== undefined ? u.gender : 0;
+
+                    // 更新头像显示
+                    if (u.nickname) {
+                        document.getElementById('avatarText').textContent = u.nickname.charAt(0).toUpperCase();
+                    }
+                    if (u.avatar) {
+                        document.getElementById('avatarText').innerHTML =
+                            `<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover;">`;
+                    }
+
+                    // 更新 localStorage
+                    const stored = JSON.parse(localStorage.getItem('userInfo') || '{}');
+                    stored.nickname = u.nickname;
+                    stored.avatar = u.avatar;
+                    localStorage.setItem('userInfo', JSON.stringify(stored));
+
+                    // 更新导航栏
+                    document.getElementById('userDisplay').textContent =
+                        `👋 ${u.nickname || u.phone}`;
+                }
+            } catch (e) {
+                console.error('Load profile error:', e);
+            }
+        }
+
+        // ============ 头像上传 ============
+        async function handleAvatarUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            // 校验文件类型和大小
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            if (!allowedTypes.includes(file.type)) {
+                alert('请上传 JPG/PNG/GIF/WebP 格式的图片');
+                input.value = '';
+                return;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                alert('图片大小不能超过 2MB');
+                input.value = '';
+                return;
+            }
+
+            // 显示上传中
+            const avatarEl = document.getElementById('avatarText');
+            avatarEl.innerHTML = '<div class="avatar-uploading"><i class="fas fa-spinner fa-pulse"></i></div>';
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const token = getToken();
+                const res = await fetch(API_BASE + '/user/avatar', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + token },
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (data.code === 200) {
+                    // 上传成功，显示新头像
+                    if (data.data) {
+                        avatarEl.innerHTML = `<img src="${data.data}" style="width:100%;height:100%;object-fit:cover;">`;
+                    } else {
+                        // 重新加载用户信息
+                        await loadProfile();
+                    }
+                } else {
+                    alert(data.message || '上传失败');
+                    await loadProfile();
+                }
+            } catch (e) {
+                console.error('Avatar upload error:', e);
+                alert('上传失败，请重试');
+                await loadProfile();
+            }
+
+            input.value = '';
+        }
+
+        async function handleUpdateProfile(e) {
+            e.preventDefault();
+            const msgEl = document.getElementById('profileMsg');
+            const nickname = document.getElementById('profileNickname').value.trim();
+            const gender = parseInt(document.getElementById('profileGender').value);
+            const email = document.getElementById('profileEmail').value.trim();
+
+            msgEl.textContent = '';
+            msgEl.style.color = '#f44336';
+
+            try {
+                const data = await api('/user/update', {
+                    method: 'POST',
+                    body: JSON.stringify({ nickname, gender, email })
+                });
+
+                if (data.code === 200) {
+                    msgEl.style.color = '#4caf50';
+                    msgEl.textContent = '修改成功！';
+
+                    // 重新加载用户信息
+                    await loadProfile();
+                } else {
+                    msgEl.textContent = data.message || '修改失败';
+                }
+            } catch (e) {
+                msgEl.textContent = '网络错误';
+            }
+        }
+
+        async function handleChangePassword(e) {
+            e.preventDefault();
+            const msgEl = document.getElementById('pwdMsg');
+            const oldPwd = document.getElementById('oldPassword').value;
+            const newPwd = document.getElementById('newPassword').value;
+            const newPwd2 = document.getElementById('newPassword2').value;
+
+            msgEl.textContent = '';
+            msgEl.style.color = '#f44336';
+
+            if (newPwd !== newPwd2) {
+                msgEl.textContent = '两次新密码不一致';
+                return;
+            }
+            if (newPwd.length < 6) {
+                msgEl.textContent = '新密码至少6位';
+                return;
+            }
+
+            try {
+                const data = await api('/user/password', {
+                    method: 'POST',
+                    body: JSON.stringify({ oldPassword: oldPwd, newPassword: newPwd })
+                });
+
+                if (data.code === 200) {
+                    msgEl.style.color = '#4caf50';
+                    msgEl.textContent = '密码修改成功！';
+                    document.getElementById('oldPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('newPassword2').value = '';
+                } else {
+                    msgEl.textContent = data.message || '修改失败';
+                }
+            } catch (e) {
+                msgEl.textContent = '网络错误';
+            }
+        }
+
+        function init() {
+            // 默认加载仪表盘数据
+            loadDashboard();
+
+            // 移动端适配 - 窗口大小变化时关闭侧边栏
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768) {
+                    document.getElementById('sidebar').classList.remove('open');
+                    document.getElementById('sidebarOverlay').classList.remove('open');
+                }
+            });
+
+            // 点击地图空白区域关闭移动端侧边栏
+            map.on('click', function() {
+                if (window.innerWidth <= 768) {
+                    // 不自动关闭，让用户手动操作
+                }
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>

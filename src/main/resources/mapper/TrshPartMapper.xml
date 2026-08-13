@@ -1,0 +1,761 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.gisservice.mapper.TrshPartMapper">
+
+    <!-- ========== 结果映射 ========== -->
+    <resultMap id="TrshPartMap" type="org.example.gisservice.entity.TrshPart">
+        <id column="gid" property="gid"/>
+        <result column="join_count" property="joinCount"/>
+        <result column="target_fid" property="targetFid"/>
+        <!-- 行政区划 -->
+        <result column="省名称" property="provinceName"/>
+        <result column="市名称" property="cityName"/>
+        <result column="县名称" property="countyName"/>
+        <result column="乡名称" property="townName"/>
+        <result column="xiang" property="xiang"/>
+        <!-- 土壤分类 -->
+        <result column="地类名称" property="landTypeName"/>
+        <result column="省土壤代码" property="provinceSoilCode"/>
+        <result column="省土壤名称" property="provinceSoilName"/>
+        <result column="省土类名称" property="provinceSoilGroup"/>
+        <result column="省亚类名称" property="provinceSoilSubgroup"/>
+        <result column="省土属名称" property="provinceSoilGenus"/>
+        <result column="省土种名称" property="provinceSoilSpecies"/>
+        <result column="县土壤代码" property="countySoilCode"/>
+        <result column="国际制质地" property="textureIntl"/>
+        <!-- 养分 -->
+        <result column="有机质" property="organicMatter"/>
+        <result column="全氮" property="totalNitrogen"/>
+        <result column="碱解氮" property="alkaliNitrogen"/>
+        <result column="有效磷" property="availablePhosphorus"/>
+        <result column="速效钾" property="availablePotassium"/>
+        <result column="缓效钾" property="slowPotassium"/>
+        <result column="cec" property="cec"/>
+        <result column="交换性钙" property="exchangeableCalcium"/>
+        <result column="交换性镁" property="exchangeableMagnesium"/>
+        <result column="氮肥施用量" property="nitrogenFertilizer"/>
+        <result column="磷肥施用量" property="phosphorusFertilizer"/>
+        <!-- pH -->
+        <result column="降雨ph" property="rainfallPh"/>
+        <result column="降水ph" property="precipitationPh"/>
+        <result column="82ph" property="ph1982"/>
+        <result column="08ph" property="ph2008"/>
+        <result column="16ph" property="ph2016"/>
+        <result column="82pa" property="pa1982"/>
+        <result column="08pa" property="pa2008"/>
+        <result column="16pa" property="pa2016"/>
+        <result column="82_16ph" property="phChange8216"/>
+        <result column="82_16pa" property="paChange8216"/>
+        <result column="82_08" property="phChange8208"/>
+        <result column="08_16" property="phChange0816"/>
+        <result column="酸化分区" property="acidZone"/>
+        <result column="pa分区8208" property="paZone8208"/>
+        <result column="pa分区0816" property="paZone0816"/>
+        <!-- 物理性质 -->
+        <result column="耕层厚度" property="topsoilThickness"/>
+        <result column="耕层厚度1" property="topsoilThickness1"/>
+        <result column="耕层厚度2" property="topsoilThickness2"/>
+        <result column="障碍层厚度" property="obstacleLayerThickness"/>
+        <result column="容重" property="bulkDensity"/>
+        <result column="土壤容重" property="soilBulkDensity"/>
+        <result column="密度" property="density"/>
+        <result column="粉粒" property="silt"/>
+        <result column="粘粒" property="clay"/>
+        <result column="砂砾" property="gravel"/>
+        <result column="耕层含盐量" property="topsoilSalt"/>
+        <!-- 地形 -->
+        <result column="坡度" property="slope"/>
+        <result column="坡向" property="aspect"/>
+        <result column="海拔" property="elevation"/>
+        <result column="海拔分区" property="elevationZone"/>
+        <result column="海拔异常" property="elevationAbnormal"/>
+        <result column="地貌" property="landform"/>
+        <result column="坡度2016" property="slope2016"/>
+        <result column="坡向2016" property="aspect2016"/>
+        <result column="gt_10_degr" property="gt10Degree"/>
+        <!-- 气候 -->
+        <result column="年均温" property="annualTemp"/>
+        <result column="年降水量" property="annualPrecipitation"/>
+        <result column="极端低温jz" property="extremeLowTemp"/>
+        <result column="气候带" property="climateZone"/>
+        <!-- 生产条件 -->
+        <result column="灌溉条件" property="irrigation"/>
+        <result column="排涝能力" property="drainage"/>
+        <result column="熟制" property="croppingSystem"/>
+        <result column="道路间距" property="roadSpacing"/>
+        <result column="道路分区" property="roadZone"/>
+        <!-- 施肥改良 -->
+        <result column="石灰用量" property="limeAmount"/>
+        <result column="石灰" property="lime"/>
+        <result column="石灰分区" property="limeZone"/>
+        <result column="石灰分区1" property="limeZone1"/>
+        <result column="石灰分区12" property="limeZone12"/>
+        <result column="石灰23" property="lime23"/>
+        <!-- 面积 -->
+        <result column="f_area" property="fArea"/>
+        <result column="平差面积16" property="adjustedArea2016"/>
+        <result column="单位面积" property="unitArea"/>
+        <!-- 空间信息 -->
+        <result column="center_lng" property="centerLng"/>
+        <result column="center_lat" property="centerLat"/>
+        <result column="geom_wkt" property="geomWKT"/>
+        <!-- 其他 -->
+        <result column="bsm" property="bsm"/>
+        <result column="bsm1113" property="bsm1113"/>
+        <result column="hb" property="hb"/>
+        <result column="xm" property="xm"/>
+        <result column="n" property="n"/>
+        <result column="p" property="p"/>
+    </resultMap>
+
+    <!-- ========== 分页查询 ========== -->
+    <select id="queryPage" resultMap="TrshPartMap">
+        SELECT *,
+            ST_X(ST_Centroid(ST_Transform(ST_SetSRID(geom, 21480), 4326))) AS center_lng,
+            ST_Y(ST_Centroid(ST_Transform(ST_SetSRID(geom, 21480), 4326))) AS center_lat,
+            ST_AsText(ST_Transform(ST_SetSRID(geom, 21480), 4326)) AS geom_wkt
+        FROM trsh_part WHERE 1=1
+        <include refid="queryWhere"/>
+        ORDER BY gid ASC
+    </select>
+
+    <!-- ========== 按条件汇总面积 ========== -->
+    <select id="sumArea" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(
+            CASE
+                WHEN "f_area" IS NOT NULL THEN "f_area"
+                WHEN "平差面积16" IS NOT NULL THEN "平差面积16"
+                ELSE "单位面积"
+            END
+        ), 0)
+        FROM trsh_part WHERE 1=1
+        <include refid="queryWhere"/>
+    </select>
+
+    <!-- 公共 WHERE 条件 -->
+    <sql id="queryWhere">
+        <if test="provinceName != null and provinceName != ''">
+            AND "省名称" LIKE '%' || #{provinceName} || '%'
+        </if>
+        <if test="cityName != null and cityName != ''">
+            AND "市名称" LIKE '%' || #{cityName} || '%'
+        </if>
+        <if test="countyName != null and countyName != ''">
+            AND "县名称" LIKE '%' || #{countyName} || '%'
+        </if>
+        <if test="soilGroup != null and soilGroup != ''">
+            AND "省土类名称" = #{soilGroup}
+        </if>
+        <if test="soilSubgroup != null and soilSubgroup != ''">
+            AND "省亚类名称" = #{soilSubgroup}
+        </if>
+        <if test="phMin != null">
+            AND "16ph" &gt;= #{phMin}
+        </if>
+        <if test="phMax != null">
+            AND "16ph" &lt;= #{phMax}
+        </if>
+        <if test="organicMatterMin != null">
+            AND "有机质" &gt;= #{organicMatterMin}
+        </if>
+        <if test="organicMatterMax != null">
+            AND "有机质" &lt;= #{organicMatterMax}
+        </if>
+        <!-- 动态查询条件 -->
+        <if test="conditions != null and conditions.size() > 0">
+            <foreach collection="conditions" item="c" open="" close="" separator="">
+                <if test="c.column != null and c.value != null and c.value != ''">
+                    <choose>
+                        <when test="c.numeric != null and c.numeric">
+                            AND ${c.column} ${c.sqlOperator} #{c.value}::numeric
+                        </when>
+                        <otherwise>
+                            AND ${c.column} ${c.sqlOperator} #{c.value}
+                        </otherwise>
+                    </choose>
+                </if>
+            </foreach>
+        </if>
+    </sql>
+
+    <!-- ========== 按土类统计 ========== -->
+    <select id="countBySoilGroup" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT "省土类名称" AS label, COUNT(*) AS count, COALESCE(SUM("f_area"), 0) AS totalArea
+        FROM trsh_part
+        GROUP BY "省土类名称" ORDER BY count DESC
+    </select>
+
+    <!-- 按亚类统计 -->
+    <select id="countBySoilSubgroup" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT "省亚类名称" AS label, COUNT(*) AS count, COALESCE(SUM("f_area"), 0) AS totalArea
+        FROM trsh_part
+        GROUP BY "省亚类名称" ORDER BY count DESC
+    </select>
+
+    <!-- 按地类统计 -->
+    <select id="countByLandType" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT "地类名称" AS label, COUNT(*) AS count, COALESCE(SUM("f_area"), 0) AS totalArea
+        FROM trsh_part
+        GROUP BY "地类名称" ORDER BY count DESC
+    </select>
+
+    <!-- 按省统计 -->
+    <select id="countByProvince" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT "省名称" AS label, COUNT(*) AS count, COALESCE(SUM("f_area"), 0) AS totalArea
+        FROM trsh_part
+        GROUP BY "省名称" ORDER BY count DESC
+    </select>
+
+    <!-- 按市统计 -->
+    <select id="countByCity" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT "市名称" AS label, COUNT(*) AS count, COALESCE(SUM("f_area"), 0) AS totalArea
+        FROM trsh_part
+        GROUP BY "市名称" ORDER BY count DESC
+    </select>
+
+    <!-- 按县统计 -->
+    <select id="countByCounty" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT "县名称" AS label, COUNT(*) AS count, COALESCE(SUM("f_area"), 0) AS totalArea
+        FROM trsh_part
+        GROUP BY "县名称" ORDER BY count DESC
+    </select>
+
+    <!-- pH 分布统计 -->
+    <select id="statPhDistribution" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT
+            CASE
+                WHEN "16ph" &lt; 4.5 THEN '强酸性(&lt;4.5)'
+                WHEN "16ph" &gt;= 4.5 AND "16ph" &lt; 5.5 THEN '酸性(4.5-5.5)'
+                WHEN "16ph" &gt;= 5.5 AND "16ph" &lt; 6.5 THEN '微酸性(5.5-6.5)'
+                WHEN "16ph" &gt;= 6.5 AND "16ph" &lt; 7.5 THEN '中性(6.5-7.5)'
+                WHEN "16ph" &gt;= 7.5 THEN '碱性(&gt;7.5)'
+            END AS label,
+            COUNT(*) AS count,
+            COALESCE(SUM("f_area"), 0) AS totalArea
+        FROM trsh_part WHERE "16ph" IS NOT NULL
+        GROUP BY label ORDER BY count DESC
+    </select>
+
+    <!-- pH 细粒度分布（4.5-5.5 步长 0.2 + 两侧汇总桶，按 pH 升序） -->
+    <select id="statPhFineDistribution" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT label, COUNT(*) AS count, COALESCE(SUM("f_area"), 0) AS totalArea FROM (
+            SELECT
+                CASE
+                    WHEN "16ph" &lt; 4.5 THEN '&lt;4.5'
+                    WHEN "16ph" &gt;= 4.5 AND "16ph" &lt; 4.7 THEN '4.5-4.7'
+                    WHEN "16ph" &gt;= 4.7 AND "16ph" &lt; 4.9 THEN '4.7-4.9'
+                    WHEN "16ph" &gt;= 4.9 AND "16ph" &lt; 5.1 THEN '4.9-5.1'
+                    WHEN "16ph" &gt;= 5.1 AND "16ph" &lt; 5.3 THEN '5.1-5.3'
+                    WHEN "16ph" &gt;= 5.3 AND "16ph" &lt; 5.5 THEN '5.3-5.5'
+                    WHEN "16ph" &gt;= 5.5 THEN '&gt;=5.5'
+                END AS label,
+                "f_area"
+            FROM trsh_part WHERE "16ph" IS NOT NULL
+        ) t WHERE label IS NOT NULL
+        GROUP BY label
+        ORDER BY CASE label
+            WHEN '&lt;4.5' THEN 1
+            WHEN '4.5-4.7' THEN 2
+            WHEN '4.7-4.9' THEN 3
+            WHEN '4.9-5.1' THEN 4
+            WHEN '5.1-5.3' THEN 5
+            WHEN '5.3-5.5' THEN 6
+            WHEN '&gt;=5.5' THEN 7
+        END
+    </select>
+
+    <!-- 有机质分布统计 -->
+    <select id="statOrganicMatterDistribution" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT
+            CASE
+                WHEN "有机质" &lt; 10 THEN '低(&lt;10g/kg)'
+                WHEN "有机质" &gt;= 10 AND "有机质" &lt; 20 THEN '中(10-20g/kg)'
+                WHEN "有机质" &gt;= 20 AND "有机质" &lt; 30 THEN '较高(20-30g/kg)'
+                WHEN "有机质" &gt;= 30 AND "有机质" &lt; 40 THEN '高(30-40g/kg)'
+                WHEN "有机质" &gt;= 40 THEN '极高(&gt;40g/kg)'
+            END AS label,
+            COUNT(*) AS count,
+            COALESCE(SUM("f_area"), 0) AS totalArea
+        FROM trsh_part WHERE "有机质" IS NOT NULL
+        GROUP BY label ORDER BY count DESC
+    </select>
+
+    <!-- 全氮分布统计 -->
+    <select id="statTotalNitrogenDistribution" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT
+            CASE
+                WHEN "全氮" &lt; 0.5 THEN '低(&lt;0.5g/kg)'
+                WHEN "全氮" &gt;= 0.5 AND "全氮" &lt; 1.0 THEN '中(0.5-1.0g/kg)'
+                WHEN "全氮" &gt;= 1.0 AND "全氮" &lt; 1.5 THEN '较高(1.0-1.5g/kg)'
+                WHEN "全氮" &gt;= 1.5 AND "全氮" &lt; 2.0 THEN '高(1.5-2.0g/kg)'
+                WHEN "全氮" &gt;= 2.0 THEN '极高(&gt;2.0g/kg)'
+            END AS label,
+            COUNT(*) AS count,
+            COALESCE(SUM("f_area"), 0) AS totalArea
+        FROM trsh_part WHERE "全氮" IS NOT NULL
+        GROUP BY label ORDER BY count DESC
+    </select>
+
+    <!-- 酸化分析（按土类） -->
+    <select id="statAcidSoil" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT
+            "省土类名称" AS label,
+            COUNT(*) AS count,
+            COALESCE(SUM("f_area"), 0) AS totalArea
+        FROM trsh_part
+        WHERE "16ph" IS NOT NULL AND "16ph" &lt; #{phThreshold}
+        <if test="provinceName != null and provinceName != ''">
+            AND "省名称" = #{provinceName}
+        </if>
+        <if test="cityName != null and cityName != ''">
+            AND "市名称" = #{cityName}
+        </if>
+        GROUP BY "省土类名称" ORDER BY count DESC
+    </select>
+
+    <!-- 酸化分析（按行政区划） -->
+    <select id="statAcidSoilByAdmin" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT
+            <choose>
+                <when test="provinceName != null and provinceName != ''">
+                    "市名称" AS label,
+                </when>
+                <otherwise>
+                    "省名称" AS label,
+                </otherwise>
+            </choose>
+            COUNT(*) AS count,
+            COALESCE(SUM("f_area"), 0) AS totalArea
+        FROM trsh_part
+        WHERE "16ph" IS NOT NULL AND "16ph" &lt; #{phThreshold}
+        <if test="provinceName != null and provinceName != ''">
+            AND "省名称" = #{provinceName}
+        </if>
+        <if test="cityName != null and cityName != ''">
+            AND "市名称" = #{cityName}
+        </if>
+        GROUP BY label ORDER BY count DESC
+    </select>
+
+    <!-- 多年 pH 变化统计 -->
+    <select id="statPhChange" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT
+            CASE
+                WHEN "82_16ph" &lt; -1.0 THEN '严重酸化(下降&gt;1.0)'
+                WHEN "82_16ph" &gt;= -1.0 AND "82_16ph" &lt; -0.5 THEN '中度酸化(下降0.5-1.0)'
+                WHEN "82_16ph" &gt;= -0.5 AND "82_16ph" &lt; 0 THEN '轻度酸化(下降0-0.5)'
+                WHEN "82_16ph" = 0 THEN '无变化'
+                WHEN "82_16ph" &gt; 0 THEN 'pH升高'
+            END AS label,
+            COUNT(*) AS count
+        FROM trsh_part WHERE "82_16ph" IS NOT NULL
+        GROUP BY label ORDER BY count DESC
+    </select>
+
+    <!-- 气候带分布 -->
+    <select id="countByClimateZone" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT "气候带" AS label, COUNT(*) AS count, COALESCE(SUM("f_area"), 0) AS totalArea
+        FROM trsh_part
+        GROUP BY "气候带" ORDER BY count DESC
+    </select>
+
+    <!-- 地貌分布 -->
+    <select id="countByLandform" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT "地貌" AS label, COUNT(*) AS count, COALESCE(SUM("f_area"), 0) AS totalArea
+        FROM trsh_part
+        GROUP BY "地貌" ORDER BY count DESC
+    </select>
+
+    <!-- 坡度分布 -->
+    <select id="statSlopeDistribution" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT
+            CASE
+                WHEN "坡度" &lt; 2 THEN '平坡(&lt;2°)'
+                WHEN "坡度" &gt;= 2 AND "坡度" &lt; 6 THEN '缓坡(2-6°)'
+                WHEN "坡度" &gt;= 6 AND "坡度" &lt; 15 THEN '斜坡(6-15°)'
+                WHEN "坡度" &gt;= 15 AND "坡度" &lt; 25 THEN '陡坡(15-25°)'
+                WHEN "坡度" &gt;= 25 THEN '急陡坡(&gt;25°)'
+            END AS label,
+            COUNT(*) AS count,
+            COALESCE(SUM("f_area"), 0) AS totalArea
+        FROM trsh_part WHERE "坡度" IS NOT NULL
+        GROUP BY label ORDER BY count DESC
+    </select>
+
+    <!-- 灌溉条件分布 -->
+    <select id="countByIrrigation" resultType="org.example.gisservice.vo.SoilStatVO">
+        SELECT "灌溉条件" AS label, COUNT(*) AS count, COALESCE(SUM("f_area"), 0) AS totalArea
+        FROM trsh_part
+        GROUP BY "灌溉条件" ORDER BY count DESC
+    </select>
+
+    <!-- 仪表盘总览 -->
+    <select id="dashboard" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS "totalCount",
+            COALESCE(SUM("f_area"), 0) AS "totalArea",
+            COUNT(DISTINCT "省名称") AS "provinceCount",
+            COUNT(DISTINCT "市名称") AS "cityCount",
+            COUNT(DISTINCT "县名称") AS "countyCount",
+            COUNT(DISTINCT "省土类名称") AS "soilGroupCount",
+            COUNT(DISTINCT "省亚类名称") AS "soilSubgroupCount",
+            ROUND(AVG("16ph")::numeric, 2) AS "avgPh",
+            ROUND(AVG("有机质")::numeric, 2) AS "avgOrganicMatter",
+            ROUND(AVG("全氮")::numeric, 2) AS "avgTotalNitrogen",
+            ROUND(AVG("有效磷")::numeric, 2) AS "avgAvailablePhosphorus",
+            ROUND(AVG("速效钾")::numeric, 2) AS "avgAvailablePotassium"
+        FROM trsh_part
+    </select>
+
+    <!-- GeoJSON 查询：返回 geom 转为 GeoJSON + 关键属性 -->
+    <select id="getGeoJSON" resultType="java.util.Map">
+        SELECT
+            gid,
+            ST_AsGeoJSON(ST_Transform(ST_SetSRID(geom, 21480), 4326)) AS "geometry",
+            "省名称" AS "provinceName",
+            "市名称" AS "cityName",
+            "县名称" AS "countyName",
+            "省土类名称" AS "soilGroup",
+            "省亚类名称" AS "soilSubgroup",
+            "地类名称" AS "landType",
+            "16ph" AS "ph",
+            "有机质" AS "organicMatter",
+            "全氮" AS "totalNitrogen",
+            "有效磷" AS "availablePhosphorus",
+            "速效钾" AS "availablePotassium",
+            "f_area" AS "area",
+            "坡度" AS "slope",
+            "海拔" AS "elevation",
+            "地貌" AS "landform",
+            "酸化分区" AS "acidZone"
+        FROM trsh_part
+        WHERE 1=1
+        <if test="provinceName != null and provinceName != ''">
+            AND "省名称" = #{provinceName}
+        </if>
+        <if test="cityName != null and cityName != ''">
+            AND "市名称" = #{cityName}
+        </if>
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 字段去重值：支持级联过滤 -->
+    <select id="getFieldValues" resultType="String">
+        SELECT DISTINCT ${column}
+        FROM trsh_part
+        WHERE ${column} IS NOT NULL AND ${column} != ''
+        <if test="parentColumn != null and parentColumn != '' and parentValue != null and parentValue != ''">
+            AND ${parentColumn} = #{parentValue}
+        </if>
+        ORDER BY ${column}
+    </select>
+
+    <!-- 面积单位排查：返回样本面积字段 + 几何面积（平方米） -->
+    <select id="areaUnitCheck" resultType="java.util.Map">
+        SELECT
+            gid,
+            "f_area" AS "f_area",
+            "平差面积16" AS "adjusted_area_2016",
+            "单位面积" AS "unit_area",
+            ROUND(ST_Area(ST_Transform(ST_SetSRID(geom, 21480), 4326))::numeric, 2) AS "geom_area_m2"
+        FROM trsh_part
+        WHERE "f_area" IS NOT NULL OR "平差面积16" IS NOT NULL OR "单位面积" IS NOT NULL
+        LIMIT 5
+    </select>
+
+    <!-- 根据坐标查询土壤数据（空间查询） -->
+    <select id="selectByCoord" resultMap="TrshPartMap">
+        SELECT * FROM trsh_part
+        WHERE ST_DWithin(
+            ST_Transform(ST_SetSRID(geom, 21480), 4326),
+            ST_SetSRID(ST_MakePoint(#{lng}, #{lat}), 4326),
+            0.0005  -- 约50米的容差范围
+        )
+        ORDER BY ST_Distance(
+            ST_Transform(ST_SetSRID(geom, 21480), 4326),
+            ST_SetSRID(ST_MakePoint(#{lng}, #{lat}), 4326)
+        )
+        LIMIT 1
+    </select>
+
+    <!-- 拉框查询酸化地块（空间范围 + pH阈值） -->
+    <select id="selectAcidByBbox" resultMap="TrshPartMap">
+        SELECT * FROM trsh_part
+        WHERE "16ph" &lt; #{phThreshold}
+        AND ST_Intersects(
+            ST_Transform(ST_SetSRID(geom, 21480), 4326),
+            ST_MakeEnvelope(#{minLng}, #{minLat}, #{maxLng}, #{maxLat}, 4326)
+        )
+    </select>
+
+    <!-- 统计酸化地块总面积 -->
+    <select id="sumAcidArea" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(
+            CASE
+                WHEN "f_area" IS NOT NULL AND "f_area" > 0 THEN "f_area"
+                WHEN "平差面积16" IS NOT NULL AND "平差面积16" > 0 THEN "平差面积16"
+                WHEN "单位面积" IS NOT NULL AND "单位面积" > 0 THEN "单位面积"
+                ELSE 0
+            END
+        ), 0)
+        FROM trsh_part
+        WHERE "16ph" &lt; #{phThreshold}
+        AND ST_Intersects(
+            ST_Transform(ST_SetSRID(geom, 21480), 4326),
+            ST_MakeEnvelope(#{minLng}, #{minLat}, #{maxLng}, #{maxLat}, 4326)
+        )
+    </select>
+
+    <!-- 按区县统计酸化地块 -->
+    <select id="statAcidByCounty" resultType="java.util.Map">
+        SELECT
+            "县名称" AS countyName,
+            COUNT(*) AS plotCount,
+            COALESCE(SUM(
+                CASE
+                    WHEN "f_area" IS NOT NULL AND "f_area" > 0 THEN "f_area"
+                    WHEN "平差面积16" IS NOT NULL AND "平差面积16" > 0 THEN "平差面积16"
+                    WHEN "单位面积" IS NOT NULL AND "单位面积" > 0 THEN "单位面积"
+                    ELSE 0
+                END
+            ), 0) AS totalArea,
+            ROUND(AVG("16ph")::numeric, 2) AS avgPh,
+            ROUND(MIN("16ph")::numeric, 2) AS minPh,
+            ROUND(MAX("16ph")::numeric, 2) AS maxPh
+        FROM trsh_part
+        WHERE "16ph" &lt; #{phThreshold}
+        GROUP BY "县名称"
+        ORDER BY totalArea DESC
+    </select>
+
+    <!-- 按土类统计酸化地块 -->
+    <select id="statAcidBySoilGroup" resultType="java.util.Map">
+        SELECT
+            "省土类名称" AS soilGroup,
+            COUNT(*) AS plotCount,
+            COALESCE(SUM(
+                CASE
+                    WHEN "f_area" IS NOT NULL AND "f_area" > 0 THEN "f_area"
+                    WHEN "平差面积16" IS NOT NULL AND "平差面积16" > 0 THEN "平差面积16"
+                    WHEN "单位面积" IS NOT NULL AND "单位面积" > 0 THEN "单位面积"
+                    ELSE 0
+                END
+            ), 0) AS totalArea,
+            ROUND(AVG("16ph")::numeric, 2) AS avgPh
+        FROM trsh_part
+        WHERE "16ph" &lt; #{phThreshold}
+        GROUP BY "省土类名称"
+        ORDER BY totalArea DESC
+    </select>
+
+    <!-- 养分等级统计 -->
+    <select id="statNutrientLevel" resultType="java.util.Map">
+        SELECT
+            CASE
+                WHEN ${field} IS NULL THEN '缺失'
+                WHEN ${field} &lt; 10 THEN '极低'
+                WHEN ${field} &lt; 20 THEN '低'
+                WHEN ${field} &lt; 30 THEN '中'
+                WHEN ${field} &lt; 40 THEN '高'
+                ELSE '极高'
+            END AS level,
+            COUNT(*) AS plotCount,
+            COALESCE(SUM(
+                CASE
+                    WHEN "f_area" IS NOT NULL AND "f_area" > 0 THEN "f_area"
+                    WHEN "平差面积16" IS NOT NULL AND "平差面积16" > 0 THEN "平差面积16"
+                    WHEN "单位面积" IS NOT NULL AND "单位面积" > 0 THEN "单位面积"
+                    ELSE 0
+                END
+            ), 0) AS totalArea
+        FROM trsh_part
+        GROUP BY level
+        ORDER BY MIN(${field})
+    </select>
+
+    <!-- 土壤质地统计 -->
+    <select id="statSoilTexture" resultType="java.util.Map">
+        SELECT
+            "国际制质地" AS texture,
+            COUNT(*) AS plotCount,
+            COALESCE(SUM(
+                CASE
+                    WHEN "f_area" IS NOT NULL AND "f_area" > 0 THEN "f_area"
+                    WHEN "平差面积16" IS NOT NULL AND "平差面积16" > 0 THEN "平差面积16"
+                    WHEN "单位面积" IS NOT NULL AND "单位面积" > 0 THEN "单位面积"
+                    ELSE 0
+                END
+            ), 0) AS totalArea
+        FROM trsh_part
+        WHERE "国际制质地" IS NOT NULL
+        GROUP BY "国际制质地"
+        ORDER BY totalArea DESC
+    </select>
+
+    <!-- pH变化趋势分析 -->
+    <select id="statPhTrend" resultType="java.util.Map">
+        SELECT
+            "县名称" AS countyName,
+            ROUND(AVG("82ph")::numeric, 2) AS avgPh1982,
+            ROUND(AVG("08ph")::numeric, 2) AS avgPh2008,
+            ROUND(AVG("16ph")::numeric, 2) AS avgPh2016,
+            ROUND(AVG("08_16")::numeric, 2) AS change0816,
+            COUNT(*) AS plotCount
+        FROM trsh_part
+        WHERE "82ph" IS NOT NULL AND "08ph" IS NOT NULL AND "16ph" IS NOT NULL
+        GROUP BY "县名称"
+        ORDER BY change0816
+    </select>
+
+    <!-- 酸化风险预警 -->
+    <select id="statAcidRisk" resultType="java.util.Map">
+        SELECT
+            "县名称" AS countyName,
+            COUNT(*) AS totalPlots,
+            SUM(CASE WHEN "16ph" &lt; 4.5 THEN 1 ELSE 0 END) AS severeAcid,
+            SUM(CASE WHEN "16ph" &gt;= 4.5 AND "16ph" &lt; 5.5 THEN 1 ELSE 0 END) AS mildAcid,
+            SUM(CASE WHEN "08_16" &lt; -0.5 THEN 1 ELSE 0 END) AS fastAcidifying,
+            ROUND(
+                100.0 * SUM(CASE WHEN "16ph" &lt; 5.5 OR "08_16" &lt; -0.5 THEN 1 ELSE 0 END) / COUNT(*),
+                2
+            ) AS riskPercent
+        FROM trsh_part
+        WHERE "16ph" IS NOT NULL
+        GROUP BY "县名称"
+        HAVING SUM(CASE WHEN "16ph" &lt; 5.5 OR "08_16" &lt; -0.5 THEN 1 ELSE 0 END) &gt; 0
+        ORDER BY riskPercent DESC
+    </select>
+
+    <!-- 拉框查询指定条件的地块 -->
+    <select id="selectByBboxAndCondition" resultMap="TrshPartMap">
+        SELECT * FROM trsh_part
+        WHERE ${condition} &lt; #{value}
+        AND ST_Intersects(
+            ST_Transform(ST_SetSRID(geom, 21480), 4326),
+            ST_MakeEnvelope(#{minLng}, #{minLat}, #{maxLng}, #{maxLat}, 4326)
+        )
+    </select>
+
+    <!-- 统计拉框范围内地块总面积 -->
+    <select id="sumAreaByBbox" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(
+            CASE
+                WHEN "f_area" IS NOT NULL AND "f_area" > 0 THEN "f_area"
+                WHEN "平差面积16" IS NOT NULL AND "平差面积16" > 0 THEN "平差面积16"
+                WHEN "单位面积" IS NOT NULL AND "单位面积" > 0 THEN "单位面积"
+                ELSE 0
+            END
+        ), 0)
+        FROM trsh_part
+        WHERE ST_Intersects(
+            ST_Transform(ST_SetSRID(geom, 21480), 4326),
+            ST_MakeEnvelope(#{minLng}, #{minLat}, #{maxLng}, #{maxLat}, 4326)
+        )
+    </select>
+    <!-- 创建缓冲区 -->
+    <select id="createBuffer" resultType="java.util.HashMap">
+        SELECT
+            gid AS plotId,
+            ST_AsGeoJSON(ST_Buffer(ST_Transform(ST_SetSRID(geom, 21480), 3857), #{distance})) AS geometry
+        FROM trsh_part
+        WHERE gid = #{plotId}
+    </select>
+
+    <!-- 基于坐标的缓冲区分析 -->
+    <select id="createBufferByCoord" resultType="java.util.HashMap">
+        SELECT
+            -1 AS plotId,
+            ST_AsGeoJSON(ST_Buffer(
+                ST_Transform(
+                    ST_SetSRID(ST_MakePoint(#{lng}, #{lat}), 4326),
+                    3857
+                ),
+                #{distance}
+            )) AS geometry
+    </select>
+
+    <!-- 查询缓冲区内的地块及相交面积 -->
+    <select id="findPlotsInBuffer" resultType="java.util.HashMap">
+        SELECT
+            gid AS plotId,
+            ST_AsGeoJSON(ST_Transform(ST_SetSRID(geom, 21480), 4326)) AS geometry,
+            ST_Area(ST_Intersection(
+                ST_SetSRID(geom, 21480),
+                ST_Transform(
+                    ST_Buffer(
+                        ST_Transform(
+                            ST_SetSRID(ST_MakePoint(#{lng}, #{lat}), 4326),
+                            3857
+                        ),
+                        #{distance}
+                    ),
+                    21480
+                )
+            )) AS intersection_area,
+            ST_Area(ST_SetSRID(geom, 21480)) AS plot_total_area
+        FROM trsh_part
+        WHERE ST_Intersects(
+            ST_SetSRID(geom, 21480),
+            ST_Transform(
+                ST_Buffer(
+                    ST_Transform(
+                        ST_SetSRID(ST_MakePoint(#{lng}, #{lat}), 4326),
+                        3857
+                    ),
+                    #{distance}
+                ),
+                21480
+            )
+        )
+        ORDER BY intersection_area DESC
+    </select>
+
+    <!-- 多边形叠加分析：相交裁剪，返回落入多边形内并按多边形裁剪后的地块 -->
+    <select id="intersectByPolygon" resultType="java.util.HashMap">
+        SELECT
+            gid AS plotId,
+            "省名称" AS provinceName,
+            "市名称" AS cityName,
+            "县名称" AS countyName,
+            "省土类名称" AS soilGroup,
+            "省亚类名称" AS soilSubgroup,
+            ROUND(ST_Area(ST_Intersection(ST_Transform(ST_SetSRID(geom, 21480), 4326), ST_GeomFromText(#{wkt}, 4326))::geography)::numeric, 2) AS area_m2,
+            ST_AsGeoJSON(ST_Intersection(ST_Transform(ST_SetSRID(geom, 21480), 4326), ST_GeomFromText(#{wkt}, 4326))) AS geometry
+        FROM trsh_part
+        WHERE ST_Intersects(ST_Transform(ST_SetSRID(geom, 21480), 4326), ST_GeomFromText(#{wkt}, 4326))
+    </select>
+
+    <!-- 多边形叠加分析：合并（Union），返回融合后的单一几何与汇总 -->
+    <select id="unionByPolygon" resultType="java.util.HashMap">
+        SELECT
+            COUNT(*) AS plot_count,
+            ROUND(ST_Area(ST_Union(ST_Intersection(ST_Transform(ST_SetSRID(geom, 21480), 4326), ST_GeomFromText(#{wkt}, 4326)))::geography)::numeric, 2) AS area_m2,
+            ST_AsGeoJSON(ST_Union(ST_Intersection(ST_Transform(ST_SetSRID(geom, 21480), 4326), ST_GeomFromText(#{wkt}, 4326)))) AS geometry
+        FROM trsh_part
+        WHERE ST_Intersects(ST_Transform(ST_SetSRID(geom, 21480), 4326), ST_GeomFromText(#{wkt}, 4326))
+    </select>
+
+    <!-- 土壤适宜性评价：取出养分指标与几何（转 4326） -->
+    <select id="selectSuitabilityPolygons" resultType="java.util.HashMap">
+        SELECT
+            gid,
+            "省名称"   AS "provinceName",
+            "市名称"   AS "cityName",
+            "县名称"   AS "countyName",
+            "省土类名称" AS "soilGroup",
+            "16ph"     AS "ph",
+            "有机质"   AS "organicMatter",
+            "全氮"     AS "totalNitrogen",
+            "有效磷"   AS "availablePhosphorus",
+            "速效钾"   AS "availablePotassium",
+            "坡度"     AS "slope",
+            "海拔"     AS "elevation",
+            "灌溉条件" AS "irrigation",
+            "国际制质地" AS "texture",
+            ST_AsGeoJSON(ST_Transform(ST_SetSRID(geom, 21480), 4326)) AS geometry
+        FROM trsh_part
+        WHERE geom IS NOT NULL
+    </select>
+</mapper>
