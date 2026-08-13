@@ -43,27 +43,75 @@ GISService/
 
 ## 启动
 
-**1. 初始化数据库**
+项目由三部分组成：**Java 后端**（数据服务）、**Vue 前端**（Web 界面）、**Python 智能体**（自然语言 GIS 助手，可选）。最小可用组合为「后端 + 前端」。
 
-按顺序执行 `src/main/resources/db/` 下的 SQL 脚本，以及可选的 `sql/sys_content.sql`（系统内容数据）。
+### 0. 环境准备
+
+| 依赖 | 版本 / 说明 |
+|---|---|
+| JDK | 17 |
+| PostgreSQL | 需启用 PostGIS，创建数据库 `gis_db` |
+| Redis | 默认 `localhost:6379` |
+| Node.js | 22+ / 24+（前端） |
+| Python | 3.10+（仅智能体需要） |
+| GeoServer | 可选，地图服务，默认 `localhost:8080` |
+| Neo4j | 可选，仅智能体知识图谱需要，`bolt://localhost:7687` |
+
+### 1. 初始化数据库
+
+```bash
+psql -U postgres
+CREATE DATABASE gis_db;
+\c gis_db
+CREATE EXTENSION IF NOT EXISTS postgis;
+```
+
+按顺序执行 `src/main/resources/db/` 下的脚本：`init.sql`（建表）→ `migrate.sql`（数据/账号）→ `geo_layer_group.sql`（图层分组）→ `query_record.sql`（查询记录）；可选再导入 `sql/sys_content.sql`（系统内容/新闻等）。
 
 > ⚠️ 首次登录后请**修改默认管理员密码**。
 
-**2. 后端**
+### 2. 启动后端（Spring Boot · 端口 8081）
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-默认端口 `8081`。数据源、JWT secret 均支持环境变量覆盖，见下表。
+数据源与 JWT secret 支持环境变量覆盖，见下表。
 
-**3. 前端**
+### 3. 启动前端（Vue3 + Vite · 端口 5174）
 
 ```bash
 cd prac-five-vue
 npm install
 npm run dev
 ```
+
+浏览器打开 `http://localhost:5174`。Vite 已配置代理：`/api`、`/user`、`/uploads` → 后端 8081，`/geoserver` → GeoServer 8080。
+
+### 4. 启动智能体（Python · 可选）
+
+先准备环境变量：
+
+```bash
+cd gis_agent
+cp .env.example .env     # 填入 QWEN_API_KEY / ZHIPU_API_KEY 等
+pip install -r requirements.txt
+```
+
+再按顺序启动三个进程（分别在不同终端）：
+
+```bash
+# ① GIS 工具 MCP Server（端口 9000）
+python start_mcp.py
+
+# ② mem0 记忆 MCP Server（端口 9001）
+python start_mem0_mcp.py
+
+# ③ FastAPI 服务（端口 8001）
+python -m API.main
+```
+
+> 智能体通过 `GIS_API_BASE`（默认 `http://localhost:8081`）调用 Java 后端；依赖 Redis 与 Neo4j。详见 [`gis_agent/README.md`](gis_agent/README.md)。
 
 ## 环境变量
 
