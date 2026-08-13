@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+
+# 虚拟环境
+venv/
+gis_agent/venv/
+
+# 密钥 / 本地配置
+.env
+
+# cognee 知识图谱持久化数据
+.cognee_system/
+.data_storage/
+
+# 前端
+frontend/node_modules/
+frontend/dist/

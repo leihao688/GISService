@@ -1,0 +1,19 @@
+# RAG 模型配置
+# 文本模型（主对话 + mem0 抽取）走 Qwen（DashScope 兼容端点）
+chat_model_name: qwen3.7-plus-2026-05-26
+embedding_model_name: qwen3.7-text-embedding
+# mem0 长期记忆向量维度（需与 qwen3.7-text-embedding 实际输出维度一致；维度冲突时删除 data/mem0_store 重建）
+mem0_embedding_dims: 1024
+dashscope_api_key: sk-779d659b62754b818f7671df7dd3fb92
+dashscope_base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+k: 5
+rrf_k: 60
+bm25_weight: 1.0
+vector_weight: 1.0
+noise_headers: ["附录"]
+
+# 父子分块配置
+parent_child_enabled: true          # 是否启用父子分块
+child_chunk_size: 500               # 子块大小（用于向量检索）
+parent_chunk_size: 2000             # 父块大小（用于返回给LLM的上下文）
+parent_overlap: 200                 # 父块重叠长度

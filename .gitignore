@@ -57,3 +57,25 @@ compile_srid.txt
 .env
 .env.*
 !.env.example
+
+### Python 智能体（gis_agent/）###
+# 虚拟环境
+**/.venv/
+**/.venv*/
+**/venv/
+**/venv*/
+# Python 缓存
+__pycache__/
+*.pyc
+# 知识图谱 / 向量库持久化数据
+.cognee_system/
+.data_storage/
+gis_agent/data/chroma_db/
+gis_agent/data/md5_store.txt
+# 嵌套旧副本（旧版整目录复制，勿入库）
+gis_agent/gis_agent/
+# mem0 本地持久化存储（运行时生成）
+gis_agent/agent/data/
+# 调试产物
+kg_inspect_out.txt
+kg_test_out.txt

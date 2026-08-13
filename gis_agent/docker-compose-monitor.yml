@@ -1,0 +1,66 @@
+# GIS Agent 监控栈（稳定方案）
+# 架构：monitor-pg(源数据持久化) + RisingWave(playground) + rw-init(自动建表)
+# 用法：docker compose -f docker-compose-monitor.yml up -d
+# 安全：down 不带 -v 只停容器，monitor-pg 数据全保留
+
+services:
+  # ============== 监控库 PostgreSQL（埋点源表，CDC 源端，持久化）==============
+  monitor-pg:
+    image: postgres:14
+    container_name: gis-monitor-pg
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "123"
+      POSTGRES_DB: gis_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - monitor-pg-data:/var/lib/postgresql/data
+    command: ["postgres", "-c", "wal_level=logical", "-c", "listen_addresses=*"]
+    networks:
+      - monitor_net
+
+  # ============== RisingWave 流数据库（playground 模式）==============
+  risingwave:
+    image: risingwavelabs/risingwave:latest
+    container_name: gis-risingwave
+    restart: always
+    command: playground
+    ports:
+      - "4566:4566"
+      - "5691:5691"
+    depends_on:
+      - monitor-pg
+    networks:
+      - monitor_net
+
+  # ============== 自动初始化（等 RW 启动后自动建表 + CDC 同步）==============
+  rw-init:
+    image: postgres:14
+    container_name: gis-rw-init
+    depends_on:
+      - risingwave
+    restart: "no"
+    entrypoint: >
+      /bin/sh -c "
+      echo '等待 RisingWave 启动...';
+      for i in $$(seq 1 30); do
+        pg_isready -h risingwave -p 4566 -q && break;
+        sleep 2;
+      done;
+      echo 'RisingWave 就绪，开始建表...';
+      psql -h risingwave -p 4566 -U root -d dev -f /sql/risingwave_cdc.sql;
+      echo '初始化完成！CDC 正在同步数据...';
+      "
+    volumes:
+      - ./sql:/sql:ro
+    networks:
+      - monitor_net
+
+volumes:
+  monitor-pg-data:
+
+networks:
+  monitor_net:
+    driver: bridge

@@ -1,6 +1,6 @@
 # GISService — 数字土壤 WebGIS 应用
 
-基于 Spring Boot + Vue 3 的数字土壤 WebGIS 平台，提供土壤数据查询统计、图层管理、GeoServer 地图服务代理、实时数据监控与社区内容管理等功能。
+基于 Spring Boot + Vue 3 的数字土壤 WebGIS 平台，提供土壤数据查询统计、图层管理、GeoServer 地图服务代理、实时数据监控与社区内容管理等功能；并内置一套基于 LangGraph 的自然语言 GIS 智能体（`gis_agent/`），支持用中文对话完成土壤数据分析与空间分析。
 
 ## 技术栈
 
@@ -10,6 +10,7 @@
 | 数据 | PostgreSQL + PostGIS · Redis · RisingWave（监控数据源，物化视图） |
 | 地图服务 | GeoServer（WMS / WFS，workspace: `digital_soil`） |
 | 前端 | Vue 3 · Vite · Pinia · Vue Router · OpenLayers · ECharts · Axios |
+| AI 智能体 | LangChain / LangGraph 多智能体 · Qwen / GLM · RAG + cognee 知识图谱 · mem0 记忆（见 `gis_agent/`） |
 
 ## 目录结构
 
@@ -27,7 +28,8 @@ GISService/
 │   ├── mapper/        # MyBatis-Plus XML
 │   └── static/        # 内置静态页
 ├── sql/sys_content.sql    # 系统内容数据
-└── prac-five-vue/         # Vue 3 前端
+├── prac-five-vue/         # Vue 3 前端
+└── gis_agent/             # 土壤学 GIS 智能体（Python，见 gis_agent/README.md）
 ```
 
 ## 环境依赖

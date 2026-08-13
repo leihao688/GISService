@@ -1,0 +1,56 @@
+# ============================================================
+# Cognee 知识图谱配置
+# 当前：LLM 走智谱 GLM-5.2（编码套餐，必须用 /api/coding/paas/v4 端点才扣套餐额度）；
+#      Embedding 走 DashScope text-embedding-v3（编码套餐一般不含 embedding 额度，
+#      且智谱账号通用余额不足，故向量化复用 DashScope 余额）。
+# 密钥见 .env：ZHIPU_API_KEY（智谱）、LLM_API_KEY（DashScope）、NEO4J_PASSWORD
+# ============================================================
+
+# ---- 大模型：智谱 GLM-5.2（编码套餐，custom 工具必须用 coding 端点）----
+# 注意：必须用 llm_provider: custom（而非 openai）。cognee 所有 LLM 都走 litellm；
+# 若用 openai/glm-5.2 且 provider=openai，litellm 会把 glm-5.2 识别成原生 ZhipuAI 模型，
+# 改走 ZhipuAI 的 JWT 签名鉴权，而 coding 端点只认原始 API Key 的 Bearer 鉴权 → 报
+# "令牌已过期或验证不正确"。custom + openai/ 前缀强制 litellm 用 openai 适配器，
+# 按 LLM_ENDPOINT + LLM_API_KEY 直连 coding 端点（与 _diag_glm.py 成功路径一致）。
+llm_provider: custom
+llm_model: openai/glm-5.2
+llm_api_key: ${ZHIPU_API_KEY}
+llm_endpoint: https://open.bigmodel.cn/api/coding/paas/v4
+
+# 若 cognify 抽实体报 thinking/tool_choice 冲突，取消下一行注释（智谱 GLM 支持 enable_thinking）
+# llm_args: '{"enable_thinking": false}'
+# 速率限制应对：开启重试退避，避免智谱 coding 端点 RPM 触发 429 时整次 cognify 失败
+llm_args: '{"num_retries": 5, "request_timeout": 120}'
+
+# ---- Embedding：DashScope text-embedding-v3（openai_compatible 引擎，直连 OpenAI SDK 避免 litellm 卡死）----
+embedding_provider: openai_compatible
+embedding_model: text-embedding-v3
+embedding_api_key: ${LLM_API_KEY}
+embedding_endpoint: https://dashscope.aliyuncs.com/compatible-mode/v1
+embedding_dimensions: 1024
+# DashScope text-embedding-v3 单次批量上限为 10（>10 报 batch size invalid）。
+# cognee 上层按 embedding_batch_size 分批后再调用 embed_text，故必须 ≤10。
+embedding_batch_size: 10
+
+# ---- 图库 / 向量库 ----
+graph_database_provider: neo4j
+vector_db_provider: lancedb
+
+# Neo4j 连接信息（本地自起的服务）
+graph_database_url: bolt://localhost:7687
+graph_database_username: neo4j
+graph_database_password: ${NEO4J_PASSWORD}
+graph_database_name: neo4j
+
+# ---- 访问控制（重要，Neo4j Community 必看）----
+# cognee 1.x 默认开启「多用户/多租户模式」，会为每个 dataset 在 Neo4j 里 CREATE 独立数据库；
+# 但 Neo4j Community Edition 不支持建库。关掉退回单库全局模式。
+enable_backend_access_control: "false"
+require_authentication: "false"
+
+# ---- 数据集名 ----
+dataset_name: gis_knowledge
+
+# ---- 持久化目录 ----
+system_root_directory: .cognee_system
+data_root_directory: .data_storage

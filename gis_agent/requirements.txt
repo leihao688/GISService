@@ -1,0 +1,28 @@
+fastapi~=0.135.3
+python-dotenv~=1.2.2
+requests~=2.32.5
+langchain~=1.2.15
+langgraph~=1.1.6
+langchain-openai~=0.3.0
+langchain-community~=0.3.0
+chromadb~=0.5.23
+langchain-chroma~=0.2.0
+langchain-text-splitters~=0.3.0
+langchain-mcp-adapters~=0.1.0
+openai~=1.109.1
+pydantic~=2.12.5
+pydantic-settings~=2.14.0
+httpx~=0.28.1
+redis~=7.4.0
+uvicorn~=0.44.0
+PyYAML~=6.0.3
+jieba~=0.42.1
+numpy~=2.3.4
+scikit-learn~=1.8.0
+dashscope~=1.20.0
+fastmcp>=3.1.0
+# 长期语义记忆层（mem0）：抽取/检索/持久化跨会话用户事实
+mem0ai~=2.0.14
+# 知识图谱（基于 cognee：向量 + 实体关系图）
+# Neo4j 图库需本机自起 Neo4j 服务（bolt://localhost:7687），cognee[neo4j] 含 neo4j 驱动
+cognee[neo4j]

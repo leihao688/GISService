@@ -1,0 +1,7 @@
+# Redis 配置
+redis:
+  host: localhost
+  port: 6379
+  db: 2
+  password: ""
+  decode_responses: true

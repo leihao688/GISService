@@ -1,0 +1,19 @@
+# ChromaDB 向量存储配置
+collection_name: gis_soil_knowledge
+persist_directory: data/chroma_db
+allow_knowledge_file_type:
+  - .txt
+  - .md
+  - .pdf
+chunk_size: 500
+chunk_overlap: 50
+max_parent_length: 1500
+separators:
+  - "\n\n"
+  - "\n"
+  - "。"
+  - "；"
+  - "，"
+  - " "
+  - ""
+md5_hex_store: data/md5_store.txt

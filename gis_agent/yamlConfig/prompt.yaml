@@ -1,0 +1,6 @@
+# Prompt 文件路径映射
+rag_main_path: prompts/main_agent_prompt.txt
+rag_summarize_path: prompts/rag_summarize_prompt.txt
+rag_rewrite_path: prompts/rag_rewrite_prompt.txt
+rag_correct_path: prompts/rag_correct_prompt.txt
+intend_path: prompts/intend_prompt.txt
