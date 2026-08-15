@@ -32,6 +32,10 @@ services:
       - "5691:5691"
     depends_on:
       - monitor-pg
+    volumes:
+      # 持久化元数据(表结构/CDC连接)与数据，避免 playground 内存模式重启丢表
+      - rw-meta:/risingwave/.risingwave/meta
+      - rw-data:/risingwave/.risingwave/data
     networks:
       - monitor_net
 
@@ -60,6 +64,8 @@ services:
 
 volumes:
   monitor-pg-data:
+  rw-meta:
+  rw-data:
 
 networks:
   monitor_net:
