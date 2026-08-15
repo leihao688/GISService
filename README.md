@@ -180,9 +180,8 @@ pip install -r requirements.txt
 三个进程分别在不同终端启动：
 
 ```bash
-python start_mcp.py        # ① GIS 工具 MCP Server（9000）
-python start_mem0_mcp.py   # ② mem0 记忆 MCP Server（9001）
-python -m API.main         # ③ FastAPI 服务（8001）
+python main.py        # ① GIS 工具 MCP Server（9000）
+
 ```
 
 > 智能体通过 `GIS_API_BASE`（默认 `http://localhost:8081`）调用 Java 后端。详见 [`gis_agent/README.md`](gis_agent/README.md)。
